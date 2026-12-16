@@ -1,6 +1,6 @@
 // Netoapp : fonctionne hors ligne après la première visite.
 // Change VERSION à chaque mise en ligne pour forcer la mise à jour.
-const VERSION = 'netoapp-v1';
+const VERSION = 'netoapp-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
