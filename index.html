@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Netoapp</title>
+<meta name="description" content="Netoapp est un jeu biblique mobile façon Candy Crush : une carte de niveaux qui suit la Bible dans l'ordre chronologique, avec étoiles, quiz par livre, thème ou personnage, et lecture des passages. Il propose un défi hebdomadaire chronométré avec ligues et classement, une boutique de personnalisation (avatars, cadres, thèmes) et une boussole théologique courte.">
+<meta name="theme-color" content="#2B2340">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Netoapp">
+<meta property="og:title" content="Netoapp">
+<meta property="og:description" content="Netoapp est un jeu biblique mobile façon Candy Crush : une carte de niveaux qui suit la Bible dans l'ordre chronologique, avec étoiles, quiz par livre, thème ou personnage, et lecture des passages. Il propose un défi hebdomadaire chronométré avec ligues et classement, une boutique de personnalisation (avatars, cadres, thèmes) et une boussole théologique courte."><link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--page:#F3E6CC;--bg:#2F7F7A;--bg2:#2B2340;--ac:#C8643B;--gold:#E9B23F;--ink:#2B2340;--mut:#6E5E55;--card:#FFF8EA;--ok:#4E8A3E;--ko:#B8432F;--sand:#DDB47A;--soft:#F7EBD3;--line:#E6D5B5;--glow:#FFF3D6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.f{font-family:Proza Libre,Nunito,sans-serif;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{background:var(--ac);color:#fff;font:600 18px Proza Libre,sans-serif;padding:14px 22px;border-radius:18px;box-shadow:0 5px 0 rgba(0,0,0,.25);min-height:50px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.btn.alt{background:#EADBC0;color:var(--ink)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{max-width:520px;margin:0 auto;min-height:100%;background:var(--page);position:relative;display:flex;flex-direction:column}
+#top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg2);color:#fff}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#fff;border:3px solid #fff;flex:none}
+.av.f1{border-color:var(--gold);box-shadow:0 0 0 2px #b8860b}
+.av.f2{border-color:#3fae5a;border-style:dashed}
+.av.f3{border:0;padding:3px;background:conic-gradient(#e8434f,#ffd23f,#1fb86a,#2c8cf0,#8b3fd9,#e8434f)}
+.av.f3 span{background:#fff;border-radius:50%;width:100%;height:100%;display:grid;place-items:center}
+.av.f4{border-color:#a31fd0;box-shadow:0 0 0 2px #ffd23f}
+#who{flex:1;line-height:1.2}
+#who b{display:block;font:600 17px Proza Libre,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#who small{opacity:.85;font-size:13px}
+#pts{background:rgba(255,255,255,.15);padding:6px 12px;border-radius:99px;font:600 16px Proza Libre,sans-serif;white-space:nowrap}
+#pts i{font-style:normal;color:var(--gold)}
+main{flex:1;padding-bottom:84px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.2);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:12px;font-weight:800;color:var(--mut);min-height:52px;border-radius:14px}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=true]{color:var(--bg);background:#F7EBD3}
+</style>
+<div id="app">
+<header id="top">
+  <div class="av" id="hav"></div>
+  <div id="who"><b id="hname">Pèlerin</b><small id="hdiff"></small></div>
+  <div id="pts" aria-label="Pièces"><i id="ptsIco"></i> <span id="hpts">0</span></div>
+</header>
+<main>
+
+<style>
+#map{position:relative;overflow:hidden}
+#map svg.path{position:absolute;inset:0;pointer-events:none}
+.era{position:absolute;left:0;right:0;text-align:center;color:var(--ink);font:600 15px Proza Libre,sans-serif;opacity:.95}
+.era span{background:rgba(255,255,255,.75);padding:5px 14px;border-radius:99px}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;width:130px}
+.node button{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,var(--gold) 55%,#d99a00);font:700 24px Proza Libre,sans-serif;color:#6a3d00;box-shadow:0 6px 0 rgba(0,0,0,.28),inset 0 -4px 0 rgba(0,0,0,.12)}
+.node.lock button{background:radial-gradient(circle at 35% 30%,#ddd,#9a93ad);color:#5b5470}
+.node.cur button{animation:pulse 1.4s infinite}
+@keyframes pulse{50%{transform:scale(1.1)}}
+.node .st{margin-top:6px;font-size:16px;letter-spacing:1px;color:rgba(0,0,0,.25);text-shadow:none}
+.node .st b{color:var(--gold);font-weight:400;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.node em{font-style:normal;color:var(--ink);font-weight:800;font-size:13px;text-align:center;line-height:1.2;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+#hero{padding:22px 18px 6px;color:var(--ink)}
+#hero h1{font-size:34px}
+#hero p{margin:6px 0 0;opacity:.9}
+#exp{margin:12px 18px 0;background:rgba(255,255,255,.7);color:var(--ink);padding:10px 14px;border-radius:14px;font-size:14px}
+</style>
+<section id="v-carte">
+  <div id="hero"><h1>La grande histoire</h1><p>De la Création à l'Apocalypse, épisode par épisode.</p></div>
+  <div id="exp"></div>
+  <div id="map"></div>
+</section>
+
+<style>
+.pane{padding:20px 16px;color:var(--ink)}
+.pane h1{font-size:32px}
+.pane>p{opacity:.9;margin:6px 0 16px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#qseg{grid-template-columns:repeat(4,minmax(0,1fr))}
+#qseg button{font-size:14px;padding:10px 2px}
+.seg{background:rgba(200,100,59,.14);border-radius:16px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{padding:10px 4px;border-radius:12px;font-weight:800;color:var(--ink);min-height:44px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:#fff;color:var(--ink);padding:10px 14px;border-radius:14px;font-weight:800;min-height:44px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.chips button small{color:var(--mut);font-weight:700}
+.card{background:var(--card);color:var(--ink);border-radius:22px;padding:18px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+</style>
+<section id="v-quiz" class="hide">
+  <div class="pane">
+    <h1>Quiz libres</h1>
+    <p>Choisis un livre, un thème, un personnage ou la doctrine, puis ton niveau. Les mots soulignés sont expliqués : touche-les. Après chaque réponse, tu peux lire le passage.</p>
+    <div class="seg" id="qseg">
+      <button data-k="b" aria-pressed="true">Livres</button>
+      <button data-k="th" aria-pressed="false">Thèmes</button>
+      <button data-k="p" aria-pressed="false">Personnages</button>
+      <button data-k="dc" aria-pressed="false">Doctrine</button>
+    </div>
+    <div class="seg" id="qlv" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-l="0" aria-pressed="true">Découverte</button><button data-l="1" aria-pressed="false">Approfondi</button></div>
+    <p class="lvhint" id="qlvh"></p>
+    <div class="chips" id="qchips"></div>
+    <button class="lnk" id="lexB" style="margin-top:10px;display:inline-flex;gap:8px;align-items:center"><span id="lexIco"></span>Lexique des mots techniques</button>
+  </div>
+</section>
+
+<style>
+#chHero{background:linear-gradient(160deg,var(--ac),#d1225b);border-radius:24px;padding:20px;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+#chHero h2{font-size:30px;margin:4px 0 8px}
+#chHero .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+#chHero .row span{background:rgba(255,255,255,.2);padding:5px 11px;border-radius:99px;font-size:14px;font-weight:800}
+#chHero .btn{background:#fff;color:#d1225b;width:100%}
+.lb{margin-top:16px}
+.lb ol{list-style:none;margin:0;padding:0}
+.lb li{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #eee}
+.lb li.me{background:#FBEBC4;border-radius:12px}
+.lb .rk{width:28px;text-align:center;font:700 17px Proza Libre,sans-serif;color:var(--mut)}
+.lb .av{width:36px;height:36px;font-size:18px}
+.lb .nm{flex:1;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .sc{font:700 17px Proza Libre,sans-serif}
+.lb .fr{width:44px;height:44px;font-size:20px;color:#ccc}
+.lb .fr[aria-pressed=true]{color:var(--gold)}
+.note{color:var(--mut);font-size:14px;margin:10px 0 0}
+</style>
+<section id="v-defi" class="hide">
+  <div class="pane">
+    <div id="chHero">
+      <small class="f">Défi de la semaine</small>
+      <h2 id="chTheme"></h2>
+      <div>10 questions tirées au hasard · 10 secondes chacune · vitesse = bonus</div>
+      <div class="row" id="chInfo"></div>
+      <button class="btn" id="chGo">Relever le défi</button>
+    </div>
+    <div class="card lb">
+      <div class="seg" id="lbseg" style="background:#EADBC0">
+        <button data-k="lg" aria-pressed="true" style="color:var(--ink)">Ma ligue</button>
+        <button data-k="fr" aria-pressed="false" style="color:var(--ink)">Amis</button>
+        <button data-k="all" aria-pressed="false" style="color:var(--ink)">Tous</button>
+      </div>
+      <ol id="lbList"></ol>
+      <p class="note" id="lbNote"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:10px}
+.shop button{background:#F7EBD3;border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:13px;min-height:44px;border:3px solid transparent}
+.shop button.on{border-color:var(--ac)}
+.shop .sw{width:46px;height:46px;border-radius:14px}
+.shop .pr{color:var(--mut)}
+.prof h3{font-size:20px;margin:18px 0 0}
+.lvl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.lvl button{background:#F7EBD3;border-radius:14px;padding:12px;font-weight:800;text-align:left;min-height:44px;border:3px solid transparent}
+.lvl button.on{border-color:var(--ac)}
+.lvl button:disabled{opacity:.5}
+.lvl small{display:block;color:var(--mut);font-weight:700}
+input.tx{width:100%;font:16px Nunito,sans-serif;padding:12px 14px;border-radius:14px;border:2px solid #ddd;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;text-align:center}
+.stats div{background:#F7EBD3;border-radius:14px;padding:10px 4px}
+.stats b{display:block;font:700 24px Proza Libre,sans-serif}
+.stats small{color:var(--mut);font-weight:700;font-size:13px}
+</style>
+<section id="v-profil" class="hide">
+  <div class="pane">
+    <div class="card prof">
+      <h2 style="font-size:26px">Mon profil</h2>
+      <label style="display:block;margin-top:10px;font-weight:800">Pseudo
+        <input class="tx" id="pseudo" maxlength="20" autocomplete="off"></label>
+      <div class="stats" id="stats"></div>
+      <h3>Niveau de difficulté</h3>
+      <div class="lvl" id="lvl"></div>
+      <h3>Avatars</h3><div class="shop" id="shA"></div>
+      <h3>Cadres</h3><div class="shop" id="shF"></div>
+      <h3>Thèmes bibliques</h3><div class="shop" id="shT"></div>
+      <h3>Fonds</h3><p class="note" style="margin-top:4px">Pour les quiz, le défi, le profil et la boussole. La carte de l'histoire garde son papyrus.</p><div class="shop" id="shB"></div>
+      <p class="note">1 pièce par bonne réponse, 2 si tu réponds en moins de 2 secondes. Chaque question ne rapporte qu'une fois. Les pièces servent seulement à décorer ton profil.</p>
+      <button class="btn alt" style="width:100%;margin-top:14px" id="reIntro">Revoir l'introduction</button>
+      <button class="btn alt" style="width:100%;margin-top:10px;background:transparent;border:2px solid var(--ko);color:var(--ko);box-shadow:none" id="resetP">Réinitialiser ma progression</button>
+      <p class="note" id="resetN" style="text-align:center">Efface étoiles, pièces, achats et score du défi. Pour les tests.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+#cmp .card{text-align:center}
+#cmpQ{font:600 22px/1.25 Proza Libre,sans-serif;margin:16px 0 18px;min-height:84px}
+.likert{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.likert button{border-radius:14px;padding:10px 2px;font-weight:800;font-size:12px;min-height:58px;background:#F7EBD3;display:flex;flex-direction:column;align-items:center;gap:4px}
+.likert button i{width:20px;height:20px;border-radius:50%;background:var(--bg);display:block}
+.likert button:nth-child(1) i,.likert button:nth-child(5) i{width:28px;height:28px}
+.likert button:nth-child(3) i{width:14px;height:14px;background:#aaa}
+.likert button:nth-child(-n+2) i{background:#e8434f}
+.likert button:nth-child(n+4) i{background:#1fb86a}
+.dots{display:flex;gap:5px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:#ddd}
+.dots i.on{background:var(--ac)}
+#rose{width:100%;max-width:340px;margin:0 auto;display:block}
+#needle{transition:transform 1.6s cubic-bezier(.2,1.6,.4,1);transform-origin:160px 160px}
+.aff{text-align:left;margin-top:12px}
+.aff div{margin:10px 0}
+.aff b{font-family:Proza Libre,sans-serif;font-size:17px}
+.aff .bar{height:10px;border-radius:99px;background:#eee;margin:4px 0}
+.aff .bar i{display:block;height:100%;border-radius:99px;background:var(--bg)}
+.aff p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+</style>
+<section id="v-boussole" class="hide">
+  <div class="pane" id="cmp">
+    <h1>Boussole théologique</h1>
+    <p>Dix affirmations, une minute. Il n'y a pas de bonne réponse : la boussole montre de quelles traditions chrétiennes ta sensibilité se rapproche.</p>
+    <div class="card" id="cmpCard"></div>
+  </div>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-v="carte" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>Histoire</button>
+  <button data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 1 2-2h12"/><path d="M11 7h3M12.5 5.5v6"/></svg>Quiz</button>
+  <button data-v="defi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/></svg>Défi</button>
+  <button data-v="profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profil</button>
+  <button data-v="boussole"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>Boussole</button>
+</nav>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;background:var(--bg2);color:#fff;overflow-y:auto;display:flex;justify-content:center}
+.ov>div{width:100%;max-width:520px;padding:16px 16px 40px}
+.bar0{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.x{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.15);font-size:22px;color:#fff;flex:none}
+.prog{flex:1;height:12px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.tm{font:700 18px Proza Libre,sans-serif;min-width:44px;text-align:center;background:rgba(255,255,255,.15);border-radius:99px;padding:6px 0}
+.tm.low{background:var(--ko)}
+.qc{background:#fff;color:var(--ink);border-radius:24px;padding:20px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.qc h2{font-size:23px;line-height:1.25}
+.qc .tag{font-size:13px;font-weight:800;color:var(--mut);margin-bottom:8px}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opts button{background:#F7EBD3;border-radius:16px;padding:14px 16px;text-align:left;font-weight:800;font-size:17px;min-height:54px;border:3px solid transparent}
+.opts button.ok{background:#E3EFD5;border-color:var(--ok)}
+.opts button.ko{background:#F6DCD3;border-color:var(--ko)}
+.fb{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.fb span{font-weight:800}
+.lnk{color:var(--bg);font-weight:800;text-decoration:underline;padding:10px 0;min-height:44px}
+.read{background:#fff;color:var(--ink);border-radius:20px;padding:18px;margin-top:14px}
+.read blockquote{margin:10px 0 0;font:500 18px/1.55 Nunito,serif;border-left:4px solid var(--gold);padding-left:12px}
+.read small{color:var(--mut);font-weight:700}
+.vs{flex:1 1 100%;background:#FFF8EA;border:2px solid #E9D3A4;border-radius:16px;padding:12px 14px;animation:up .35s ease-out}
+.vs small{display:block;color:#8E3F22;font-weight:800;font-size:13px}
+.gl{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline dotted;text-decoration-color:var(--bg);text-decoration-thickness:2px;text-underline-offset:4px;cursor:help}
+.lexl{max-height:60vh;overflow-y:auto}.lexl p{margin:0;padding:8px 0;border-bottom:1px solid #eee;font-size:15px}
+.lvhint{font-size:14px;color:var(--mut);margin:-6px 0 14px}
+.vs.ex{background:#F7EBD3;border-color:#E6D5B5}.vs.ex small{color:var(--bg)}
+.vs p{margin:4px 0 0;font:500 16px/1.5 Nunito,serif;color:var(--ink)}
+.rcp{background:#fff;color:var(--ink);border-radius:20px;padding:6px 16px;margin-top:14px}
+.rcp details{border-bottom:1px solid #eee;padding:10px 0}
+.rcp details:last-child{border:0}
+.rcp summary{cursor:pointer;font-weight:800;list-style:none;display:flex;gap:8px;min-height:30px;align-items:flex-start}
+.rcp summary::-webkit-details-marker{display:none}
+.rcp summary i{font-style:normal;flex:none}
+.rcp summary small{display:block;color:var(--mut);font-weight:700}
+.rcp .vs{margin-top:8px}
+.big{text-align:center}
+.big h1{font-size:36px;margin:10px 0}
+.stars3{font-size:56px;letter-spacing:6px;color:rgba(255,255,255,.2)}
+.stars3 b{color:var(--gold);font-weight:400}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:40;background:#fff;color:var(--ink);padding:12px 18px;border-radius:16px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw}
+</style>
+
+<style>
+/* ---- Thème chaud : le style du trailer ---- */
+body{background:var(--page)}
+h1,h2,h3,.f{font-family:'Proza Libre',Georgia,serif;letter-spacing:-.01em}
+.ico{display:inline-block;flex:none}
+.btn{box-shadow:0 5px 0 #8E3F22}.btn:active{box-shadow:0 2px 0 #8E3F22}
+.btn.alt{background:#EADBC0;color:var(--ink);box-shadow:0 5px 0 #CDB894}
+#top{background:var(--bg2)}
+#pts{background:rgba(255,243,214,.14)}
+.av{background:var(--glow);border-color:var(--glow)}
+.av.f1{border-color:var(--gold);box-shadow:0 0 0 2px #8C6418}
+.av.f2{border-color:#5E8C4A}
+.av.f3{background:conic-gradient(#C8643B,#E9B23F,#5E8C4A,#3F7FA8,#2F7F7A,#C8643B)}
+.av.f3 span{background:var(--glow)}
+.av.f4{border-color:#8E3F22;box-shadow:0 0 0 2px var(--gold)}
+nav{background:var(--card);box-shadow:0 -4px 0 var(--line)}
+nav button{color:var(--mut)}
+nav button[aria-current=true]{color:var(--ac);background:var(--soft)}
+#v-carte{background:linear-gradient(#F6D7A4 0 160px,var(--page) 160px)}
+#hero{position:relative;padding-bottom:40px}
+#hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:46px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 46' preserveAspectRatio='none'%3E%3Cpath d='M0 20Q60 0 130 16T260 12T400 18V46H0Z' fill='%239FBFA7'/%3E%3Cpath d='M0 34Q90 18 180 32T400 30V46H0Z' fill='%23F3E6CC'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+#exp{background:var(--card);box-shadow:0 3px 0 var(--line)}
+.era span{background:var(--ink);color:var(--glow);font-weight:600}
+.node button{background:var(--gold);color:#5a3a06;box-shadow:0 6px 0 #8C6418,inset 6px 6px 0 rgba(255,243,214,.45),inset -6px -6px 0 rgba(140,100,24,.25);display:grid;place-items:center}
+.node.lock button{background:#CDBB9C;box-shadow:0 6px 0 #8f7d5f,inset 6px 6px 0 rgba(255,243,214,.35)}
+.node .st{line-height:0;margin-top:8px;display:flex;gap:2px}
+.node em{text-shadow:0 1px 0 var(--page)}
+.coach{background:var(--ink);color:var(--glow)}.coach::after{border-right-color:var(--ink)}
+.seg{background:#EADBC0}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 3px 0 #CDB894}
+.chips button{background:var(--card);box-shadow:0 3px 0 var(--line);border:2px solid var(--line)}
+.card,.read,.qc,.rcp{background:var(--card)}
+.card{box-shadow:0 6px 0 var(--line)}
+#chHero{background:var(--ac);box-shadow:0 6px 0 #8E3F22;position:relative;overflow:hidden}
+#chHero::after{content:'';position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;background:rgba(255,243,214,.12);box-shadow:0 0 0 26px rgba(255,243,214,.07)}
+#chHero .btn{background:var(--glow);color:#8E3F22;box-shadow:0 5px 0 #8E3F22}
+.lb li{border-bottom-color:var(--line)}.lb li.me{background:#FBEBC4}
+.ov{background:var(--bg2)}
+.prog{background:rgba(255,243,214,.18)}.prog i{background:var(--gold)}
+.tm{background:rgba(255,243,214,.15)}
+.qc{box-shadow:0 6px 0 #1a1428}
+.opts button{background:var(--soft);border-color:transparent}
+.opts button.ok{background:#E3EFD5;border-color:var(--ok)}
+.opts button.ko{background:#F6DCD3;border-color:var(--ko)}
+.lnk{color:var(--bg)}
+.read blockquote{border-left-color:var(--gold)}
+.stars3{line-height:0;display:flex;justify-content:center;gap:6px}
+.unlk{background:var(--gold);color:#3a2300;box-shadow:0 5px 0 #8C6418}
+.unlk button{background:var(--glow)}
+.vs{background:#FFF8EA;border-color:#E9D3A4}.vs small{color:#8E3F22}
+.vs.ex{background:#E6F0EE;border-color:#BFD8D3}.vs.ex small{color:var(--bg)}
+.gl{text-decoration-color:var(--ac)}
+.shop button{background:var(--soft)}.shop button.on{border-color:var(--ac)}
+.lvl button{background:var(--soft)}.lvl button.on{border-color:var(--ac)}
+.stats div{background:var(--soft)}
+input.tx{border-color:var(--line);background:#fff}
+.likert button{background:var(--soft)}
+.likert button i{background:var(--bg)}
+.likert button:nth-child(-n+2) i{background:var(--ac)}
+.likert button:nth-child(n+4) i{background:var(--ok)}
+.likert button:nth-child(3) i{background:var(--stone,#B39E80)}
+.dots i{background:var(--line)}.dots i.on{background:var(--ac)}
+.aff .bar{background:var(--line)}.aff .bar i{background:var(--bg)}
+.lb .fr{display:grid;place-items:center}
+.toast{background:var(--ink);color:var(--glow)}
+#rd>div .read{box-shadow:0 -6px 0 var(--line)}
+.gain{font-weight:800;color:#8C6418;background:#FBEBC4;padding:4px 10px;border-radius:99px;display:inline-flex;gap:4px;align-items:center}
+</style>
+
+<style>
+.av,.av.f3 span{background:#D9C6A2}
+body{background-attachment:fixed;background-size:440px 440px}
+@keyframes bgdrift{to{background-position:260px 130px}}
+@media (prefers-reduced-motion:reduce){body{animation:none}}
+#app,main{background:transparent!important}
+#v-carte{background:linear-gradient(rgba(246,215,164,.85) 0 160px,transparent 160px)!important}
+#hero::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 46' preserveAspectRatio='none'%3E%3Cpath d='M0 26Q60 6 130 22T260 18T400 24V46H0Z' fill='%239FBFA7' opacity='.8'/%3E%3C/svg%3E") bottom/100% 100% no-repeat!important}
+.pane>p,.pane h1,#hero h1,#hero p{text-shadow:0 1px 0 rgba(255,248,234,.7)}
+.pane>p{background:rgba(255,248,234,.72);padding:8px 12px;border-radius:12px}
+.lvhint{background:rgba(255,248,234,.72);padding:6px 10px;border-radius:10px;color:var(--ink)!important}
+.node em{background:rgba(255,248,234,.8);padding:2px 8px;border-radius:8px;margin-top:4px}
+</style>
+
+<style>
+.eraBg{position:absolute;left:0;right:0;background-repeat:no-repeat;background-size:250px 208px;opacity:.95;border-top:1.5px dashed rgba(43,35,64,.22);-webkit-mask-image:linear-gradient(transparent,#000 40px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(transparent,#000 40px,#000 calc(100% - 30px),transparent)}
+#map svg.path{z-index:1}.node,.era{z-index:2}
+.node.first button{width:88px;height:88px;font-size:32px;box-shadow:0 7px 0 #8C6418,0 0 0 6px rgba(233,178,63,.28),inset 7px 7px 0 rgba(255,243,214,.45),inset -7px -7px 0 rgba(140,100,24,.25)}
+.node.first.lock button{box-shadow:0 7px 0 #8f7d5f,0 0 0 6px rgba(179,158,128,.3),inset 7px 7px 0 rgba(255,243,214,.35)}
+.node.first em{font-size:15px}
+</style>
+
+<style>
+.vig{position:absolute;opacity:.55;background-size:contain;background-repeat:no-repeat;background-position:center;z-index:1;pointer-events:none}
+.node button{width:54px;height:54px;font-size:21px;box-shadow:0 5px 0 #8C6418,inset 5px 5px 0 rgba(255,243,214,.45),inset -5px -5px 0 rgba(140,100,24,.25)}
+.node.lock button{box-shadow:0 5px 0 #8f7d5f,inset 5px 5px 0 rgba(255,243,214,.35)}
+.node.lock button .ico{width:24px;height:24px}
+.node.first button{width:86px;height:86px;font-size:32px}
+.node.first.lock button .ico{width:36px;height:36px}
+</style>
+<div class="ov hide" id="ov"><div id="ovIn"></div></div>
+<div class="ov hide" id="rd" style="z-index:30;background:rgba(43,35,64,.72);align-items:flex-end"><div id="rdIn"></div></div>
+
+<style>
+/* ---- introduction animée ---- */
+#intro{position:fixed;inset:0;z-index:50;background:#2B2340;color:#fff;display:flex;justify-content:center}
+#intro>div{width:100%;max-width:520px;height:100%;display:flex;flex-direction:column;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+.ibars{display:flex;gap:5px}
+.ibars i{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+.ibars i b{display:block;height:100%;width:0;background:#fff}
+.ibars i.done b{width:100%}
+.ibars i.run b{animation:ifill var(--dur) linear forwards}
+@keyframes ifill{to{width:100%}}
+.itop{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font:600 15px Proza Libre,sans-serif;opacity:.9}
+.itop button{color:#fff;padding:8px 4px;min-height:44px;font-weight:800;opacity:.85}
+.istage{flex:1;position:relative;margin:8px 0 14px;border-radius:28px;overflow:hidden;min-height:220px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.istage .tap{position:absolute;top:0;bottom:0;z-index:3}
+.istage .tap.p{left:0;width:32%}.istage .tap.n{right:0;width:68%}
+.sc{position:absolute;inset:0;animation:kb 9s ease-out forwards}
+@keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}
+.sc *{position:absolute}
+.itxt h2{font-size:30px}
+.itxt p{margin:8px 0 0;font-size:17px;opacity:.92;min-height:78px}
+.itxt{animation:up .6s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+#iGo{width:100%;margin-top:14px}
+/* éléments animés */
+@keyframes rise{from{transform:translateY(60px);opacity:.4}}
+@keyframes fly{from{transform:translate(-160px,60px) rotate(-8deg)}to{transform:translate(0,0) rotate(0)}}
+@keyframes bob{50%{transform:translateY(-10px)}}
+@keyframes twk{50%{opacity:.2}}
+@keyframes pop{0%{transform:scale(0);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes okc{to{background:#E3EFD5;border-color:#1fb86a}}
+@keyframes unl{to{background:#FFF3D6;box-shadow:0 0 0 6px rgba(233,178,63,.6)}}
+@keyframes swap1{to{opacity:0}}
+@keyframes swap2{to{opacity:1}}
+.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.qcard{left:9%;right:9%;top:16%;background:#fff;color:var(--ink);border-radius:20px;padding:14px;position:absolute;box-shadow:0 8px 0 rgba(0,0,0,.2)}
+.qcard *{position:static}
+.qcard .o{display:block;background:#F7EBD3;border:3px solid transparent;border-radius:12px;padding:8px 12px;margin-top:8px;font-weight:800;font-size:15px}
+.ilk{width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:30px}
+.ilk span{position:absolute;right:-8px;top:-10px;font-size:22px}
+.ilk em{position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);font:700 13px Nunito,sans-serif;font-style:normal;white-space:nowrap;color:#fff}
+/* onglets verrouillés */
+nav button{position:relative}
+nav button.lk{opacity:.45}
+nav button.lk::before{content:'';position:absolute;top:2px;right:calc(50% - 22px);width:14px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M15 21v-6a9 9 0 0 1 18 0v6' fill='none' stroke='%232B2340' stroke-width='5'/%3E%3Crect x='9' y='20' width='30' height='23' rx='5' fill='%23B39E80'/%3E%3C/svg%3E") center/contain no-repeat}
+nav button.nw::after{content:'';position:absolute;top:6px;right:calc(50% - 18px);width:10px;height:10px;border-radius:50%;background:var(--ko);box-shadow:0 0 0 2px #fff;animation:pulse 1.2s infinite}
+.unlk{background:linear-gradient(135deg,var(--gold),#ffb000);color:#3a2300;border-radius:20px;padding:14px 16px;margin-top:14px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;box-shadow:0 5px 0 rgba(0,0,0,.2);animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+.unlk .ic{font-size:34px;flex:none}
+.unlk b{font-family:Proza Libre,sans-serif;font-size:18px;display:block}
+.unlk p{margin:2px 0 0;font-size:14px}
+.unlk button{background:#fff;color:#3a2300;font-weight:800;border-radius:12px;padding:10px 12px;min-height:44px;flex:1 1 100%;margin-top:6px}
+.nxtu{text-align:center;opacity:.85;font-size:14px;margin-top:12px}
+.coach{position:absolute;top:17px;left:calc(50% + 42px);background:#fff;color:var(--ink);font:700 14px Proza Libre,sans-serif;padding:6px 12px;border-radius:12px;white-space:nowrap;animation:nudge 1.2s infinite;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.coach::after{content:'';position:absolute;top:50%;left:-7px;margin-top:-7px;border:7px solid transparent;border-left:0;border-right-color:#fff}
+@keyframes nudge{50%{transform:translateX(-6px)}}
+@media (prefers-reduced-motion:reduce){.ibars i.run b{animation:ifill var(--dur) linear forwards!important}}
+</style>
+<div class="hide" id="intro" role="dialog" aria-label="Introduction à Netoapp"><div>
+  <div class="ibars" id="iBars"></div>
+  <div class="itop"><span>Netoapp</span><button id="iSkip">Passer</button></div>
+  <div class="istage" id="iStage"></div>
+  <div id="iTxt" aria-live="polite"></div>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+
+const IC={
+ star:'<path d="M24 4l6 12.6 13.8 1.9-10 9.6 2.5 13.7L24 35.3l-12.3 6.5 2.5-13.7-10-9.6L18 16.6z" fill="#E9B23F"/><path d="M24 4l6 12.6 13.8 1.9-10 9.6 2.5 13.7L24 35.3z" fill="#C9922C"/>',
+ starOff:'<path d="M24 4l6 12.6 13.8 1.9-10 9.6 2.5 13.7L24 35.3l-12.3 6.5 2.5-13.7-10-9.6L18 16.6z" fill="#D8C6A6"/>',
+ lock:'<path d="M15 21v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#2B2340" stroke-width="5"/><rect x="9" y="20" width="30" height="23" rx="5" fill="#B39E80"/><rect x="9" y="20" width="30" height="7" rx="3" fill="#CDBB9C"/><path d="M24 29v7" stroke="#2B2340" stroke-width="4" stroke-linecap="round"/>',
+ unlock:'<path d="M15 21v-6a9 9 0 0 1 17.5-3" fill="none" stroke="#2B2340" stroke-width="5"/><rect x="9" y="20" width="30" height="23" rx="5" fill="#E9B23F"/><rect x="9" y="20" width="30" height="7" rx="3" fill="#F4CF72"/><path d="M24 29v7" stroke="#8C6418" stroke-width="4" stroke-linecap="round"/>',
+ book:'<path d="M3 34h42l1 7H2z" fill="#8E3F22"/><path d="M4 31h40v6H4z" fill="#C8643B"/><path d="M24 35C18 28 11 25 4 27V11c7-2 14 1 20 8z" fill="#FFF3D6"/><path d="M24 35c6-7 13-10 20-8V11c-7-2-14 1-20 8z" fill="#EBD9B6"/><path d="M8 16c5-1 9 1 12 4M8 21c5-1 9 1 12 4M28 20c3-3 7-5 12-4M28 25c3-3 7-5 12-4" stroke="#2B2340" stroke-opacity=".3" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+ ok:'<circle cx="24" cy="24" r="20" fill="#4E8A3E"/><path d="M24 4a20 20 0 0 0-17 30A20 20 0 0 1 34 7 20 20 0 0 0 24 4z" fill="#6AA455"/><path d="M14 25l7 7 13-15" fill="none" stroke="#FFF3D6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+ ko:'<circle cx="24" cy="24" r="20" fill="#B8432F"/><path d="M24 4a20 20 0 0 0-17 30A20 20 0 0 1 34 7 20 20 0 0 0 24 4z" fill="#CF5A43"/><path d="M16 16l16 16M32 16L16 32" stroke="#FFF3D6" stroke-width="5" stroke-linecap="round"/>',
+ lamp:'<path d="M24 6c5 6 6 10 3 14-2 3-6 3-7 0-1-4 1-8 4-14z" fill="#E9B23F"/><path d="M24 12c2 4 2 6 1 8-1 1-3 1-3-1 0-2 1-4 2-7z" fill="#FFF3D6"/><path d="M6 28c4-4 12-5 20-5h8c4 0 8 2 8 5 0 5-8 10-18 10S6 34 6 28z" fill="#C8643B"/><path d="M6 28c4-4 12-5 20-5h8c-6 2-16 5-28 5z" fill="#E0855C"/><path d="M38 26l7-5-2 8z" fill="#8E3F22"/><ellipse cx="22" cy="40" rx="9" ry="3" fill="#8E3F22"/>',
+ dove:'<path d="M8 30c6 1 10-2 14-6 4-5 9-8 15-8 3 0 5 1 6 3l-5 1c-1 8-7 15-17 16-6 1-11-2-13-6z" fill="#FFF8EA" stroke="#2B2340" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 30c4-8 10-14 18-16-5 6-7 12-18 16z" fill="#D8C6A6" stroke="#2B2340" stroke-width="1.6" stroke-linejoin="round"/><path d="M43 19l4 1-4 2z" fill="#E9B23F"/><circle cx="38" cy="18" r="1.6" fill="#2B2340"/><path d="M28 34c2 3 5 5 9 5" stroke="#5E8C4A" stroke-width="2" fill="none"/><ellipse cx="34" cy="38" rx="3" ry="1.6" fill="#5E8C4A"/><ellipse cx="38" cy="40" rx="3" ry="1.6" fill="#5E8C4A"/>',
+ sheep:'<path d="M12 34v8M20 35v8M30 35v8M37 34v8" stroke="#2B2340" stroke-width="3.5" stroke-linecap="round"/><g fill="#FFF8EA" stroke="#2B2340" stroke-width="2.2"><circle cx="15" cy="27" r="8"/><circle cx="24" cy="22" r="9"/><circle cx="33" cy="26" r="8"/><circle cx="20" cy="32" r="7"/><circle cx="30" cy="32" r="7"/></g><g fill="#FFF8EA"><circle cx="15" cy="27" r="6.9"/><circle cx="24" cy="22" r="7.9"/><circle cx="33" cy="26" r="6.9"/><circle cx="20" cy="32" r="5.9"/><circle cx="30" cy="32" r="5.9"/></g><path d="M8 30a8 8 0 0 0 34 4c-6 3-24 4-34-4z" fill="#D8C6A6"/><ellipse cx="41" cy="22" rx="6" ry="7.5" fill="#2B2340"/><ellipse cx="39" cy="15.5" rx="3.6" ry="2" fill="#4A3E5E"/>',
+ fish:'<path d="M5 24c7-10 22-12 32-2-10 9-25 8-32 2z" fill="#3F7FA8"/><path d="M5 24c8 4 20 5 32-2-10 9-25 8-32 2z" fill="#2E6286"/><path d="M36 22l9-8v18z" fill="#2F7F7A"/><path d="M14 17c5-3 10-4 15-2" stroke="#7FB0CF" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="13" cy="22" r="2" fill="#FFF3D6"/><path d="M20 18c2 3 2 8 0 11" stroke="#2B2340" stroke-opacity=".35" stroke-width="2" fill="none"/>',
+ olive:'<path d="M8 40C18 30 26 20 40 8" stroke="#8E3F22" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#5E8C4A"><ellipse cx="15" cy="30" rx="8" ry="3.4" transform="rotate(-60 15 30)"/><ellipse cx="22" cy="28" rx="8" ry="3.4" transform="rotate(10 22 28)"/><ellipse cx="25" cy="19" rx="8" ry="3.4" transform="rotate(-70 25 19)"/><ellipse cx="32" cy="18" rx="8" ry="3.4" transform="rotate(5 32 18)"/><ellipse cx="38" cy="10" rx="7" ry="3" transform="rotate(-40 38 10)"/></g><circle cx="18" cy="36" r="3.6" fill="#2B2340"/><circle cx="29" cy="25" r="3.4" fill="#4A3E5E"/>',
+ scroll:'<rect x="11" y="9" width="26" height="30" fill="#F1E1C2" stroke="#2B2340" stroke-width="1.8"/><rect x="11" y="9" width="7" height="30" fill="#DDC9A0"/><path d="M21 17h12M21 22h12M21 27h9" stroke="#2B2340" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/><rect x="7" y="5" width="34" height="6" rx="3" fill="#C8643B"/><rect x="7" y="37" width="34" height="6" rx="3" fill="#C8643B"/><rect x="7" y="5" width="34" height="2.4" rx="1.2" fill="#E0855C"/><rect x="7" y="37" width="34" height="2.4" rx="1.2" fill="#E0855C"/>',
+ lion:'<circle cx="23" cy="25" r="18" fill="#C8643B"/><path d="M23 7a18 18 0 0 0-12 31A18 18 0 0 1 35 11 18 18 0 0 0 23 7z" fill="#D9794D"/><path d="M14 22c0-7 5-10 11-10 7 0 12 4 13 11l3 4-4 2c-2 6-7 9-13 9-6 0-10-5-10-11z" fill="#E9B23F"/><path d="M25 12c7 0 12 4 13 11l3 4-4 2c-3-8-7-13-12-17z" fill="#C9922C"/><circle cx="18" cy="14" r="3.4" fill="#E9B23F"/><circle cx="31" cy="21" r="1.8" fill="#2B2340"/><path d="M38 26l3 1-2 2z" fill="#2B2340"/>',
+ boat:'<path d="M4 40c6 3 14 3 20 0s14-3 20 0" stroke="#3F7FA8" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M6 31h36l-6 8H12z" fill="#C8643B"/><path d="M6 31h36l-2 3H8z" fill="#E0855C"/><path d="M24 6v25" stroke="#2B2340" stroke-width="2.5"/><path d="M26 8c8 6 11 14 11 20H26z" fill="#FFF8EA" stroke="#2B2340" stroke-width="1.8" stroke-linejoin="round"/><path d="M22 11c-6 5-9 11-10 17h10z" fill="#E6D5B5"/>',
+ flame:'<path d="M24 4c10 9 15 17 13 26-1 7-7 12-13 12S12 37 11 30c-1-7 3-12 7-16 0 5 2 8 4 9 0-7 1-13 2-19z" fill="#C8643B"/><path d="M24 18c6 6 8 11 7 16-1 4-4 6-7 6s-6-2-7-6c0-4 2-7 4-9 0 3 1 4 2 5 0-4 0-8 1-12z" fill="#E9B23F"/><path d="M24 30c2 2 3 4 3 6s-1 3-3 3-3-1-3-3 1-4 3-6z" fill="#FFF3D6"/>',
+ crown:'<path d="M7 36l-2-20 10 8 9-14 9 14 10-8-2 20z" fill="#E9B23F"/><path d="M24 10l9 14 10-8-2 20h-8c1-10-3-19-9-26z" fill="#C9922C"/><rect x="7" y="35" width="34" height="6" rx="2" fill="#C8643B"/><circle cx="16" cy="38" r="1.8" fill="#FFF3D6"/><circle cx="24" cy="38" r="1.8" fill="#FFF3D6"/><circle cx="32" cy="38" r="1.8" fill="#FFF3D6"/><circle cx="24" cy="26" r="3" fill="#2F7F7A"/>',
+ books:'<rect x="6" y="34" width="36" height="8" rx="2" fill="#2F7F7A"/><rect x="6" y="34" width="36" height="2.6" fill="#4C9E96"/><rect x="9" y="25" width="31" height="9" rx="2" fill="#C8643B"/><rect x="9" y="25" width="31" height="2.6" fill="#E0855C"/><rect x="34" y="25" width="3" height="9" fill="#FFF3D6"/><rect x="11" y="16" width="27" height="9" rx="2" fill="#E9B23F" transform="rotate(-6 24 20)"/><rect x="12" y="5" width="7" height="12" rx="1.5" fill="#5E8C4A" transform="rotate(8 16 11)"/>',
+ person:'<circle cx="24" cy="16" r="9" fill="#2F7F7A"/><path d="M15 12a9 9 0 0 1 14-4c-6 0-10 2-14 4z" fill="#4C9E96"/><path d="M7 43c1-10 8-16 17-16s16 6 17 16z" fill="#C8643B"/><path d="M7 43c1-10 8-16 17-16-6 3-9 9-10 16z" fill="#E0855C"/>',
+ trophy:'<path d="M14 8h20v10c0 7-4 12-10 12S14 25 14 18z" fill="#E9B23F"/><path d="M24 8h10v10c0 7-4 12-10 12z" fill="#C9922C"/><path d="M14 11H7c0 6 3 10 8 11M34 11h7c0 6-3 10-8 11" fill="none" stroke="#C9922C" stroke-width="3"/><rect x="21" y="29" width="6" height="6" fill="#C9922C"/><rect x="14" y="35" width="20" height="7" rx="2" fill="#8E3F22"/><rect x="14" y="35" width="20" height="2.4" fill="#B0583A"/><path d="M24 12l1.6 3.4 3.7.5-2.7 2.6.7 3.7L24 20.4l-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z" fill="#FFF3D6"/>',
+ compass:'<circle cx="24" cy="24" r="19" fill="#8E3F22"/><circle cx="24" cy="24" r="15" fill="#FFF3D6"/><path d="M24 9a15 15 0 0 0-13 22A15 15 0 0 1 33 12a15 15 0 0 0-9-3z" fill="#F1E1C2"/><path d="M24 12l4 12h-8z" fill="#C8643B"/><path d="M24 36l-4-12h8z" fill="#2F7F7A"/><circle cx="24" cy="24" r="2.6" fill="#E9B23F"/>',
+ coin:'<circle cx="24" cy="26" r="18" fill="#8C6418"/><circle cx="24" cy="23" r="18" fill="#E9B23F"/><circle cx="24" cy="23" r="12.5" fill="none" stroke="#C9922C" stroke-width="2.5"/><path d="M10 17a18 18 0 0 1 12-11" stroke="#F8DE96" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M24 15v16M19 19h10" stroke="#8C6418" stroke-width="3" stroke-linecap="round"/>',
+ key:'<circle cx="15" cy="24" r="9" fill="#E9B23F"/><circle cx="15" cy="24" r="4" fill="#C9922C"/><path d="M23 22h20v5h-4v5h-5v-5H23z" fill="#E9B23F"/>'
+};
+const icon=(n,s=24,st='')=>`<svg class="ico" viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true" style="${st}">${IC[n]||''}</svg>`;
+const starsRow=(n,s=18)=>[0,1,2].map(k=>`<svg class="ico" viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true">${k<n?IC.star:IC.starOff}</svg>`).join('');
+
+// ---- fonds : un motif léger qui se répète et dérive lentement
+const BGS=[
+ ['b0','Papyrus',0,'#E7DBC4','#B9A27C',[2,6,12,13]],
+ ['b1','Mer Morte',10,'#E4E0D3','#B5AE98',[7,6,11,10]],
+ ['b2','Désert du Sinaï',15,'#EAD4B0','#C2A06C',[5,6,3,4]],
+ ['b3',"Jardin d'Éden",20,'#E2E2CB','#A9AE88',[0,1,2,3]],
+ ['b4','Mer de Galilée',20,'#DEE2DA','#A6B2AA',[13,15,10,14]],
+ ['b5','Collines de Judée',25,'#E7D5BA','#BC9F78',[8,9,12,16]]];
+// croquis à l'encre : lignes fines, comme un carnet de dessin
+const SK={
+ tree:(x,y)=>`M${x} ${y+60}c-2-18 1-30-1-44M${x} ${y+26}l-12-12M${x} ${y+20}l13-14M${x-34} ${y+4}c-10-20 18-38 32-24c8-20 40-12 36 8c18 2 16 30-4 30c-6 12-30 12-36 2c-20 4-34-14-28-16zM${x-18} ${y-4}l4 4M${x+10} ${y-10}l3 5M${x+20} ${y+8}l4 3M${x-6} ${y+12}l2 5M${x-30} ${y+64}h62M${x-22} ${y+70}h44`,
+ hills:(x,y)=>`M${x-90} ${y}c30-26 60-26 90 0s60 18 90-6M${x-70} ${y+10}l6-4M${x-50} ${y+12}l6-5M${x+30} ${y+8}l5-4M${x-90} ${y+22}c50-10 120-6 180 4`,
+ city:(x,y)=>`M${x-50} ${y+40}v-34h10v-8h6v8h8v-8h6v8h10v34M${x-10} ${y+40}v-50h8v-8h6v8h6v-8h6v8h8v50M${x+30} ${y+40}v-28h10v-6h6v6h8v28M${x-2} ${y+40}v-14a6 6 0 0 1 12 0v14M${x-40} ${y+16}h4M${x+40} ${y+20}h4M${x-60} ${y+40}h120`,
+ scroll:(x,y)=>`M${x-28} ${y-18}h56v40h-56zM${x-34} ${y-18}a6 4 0 0 1 12 0M${x-34} ${y-18}v40M${x+28} ${y-18}a6 4 0 0 1 12 0v40M${x-34} ${y+22}a6 4 0 0 0 12 0M${x+28} ${y+22}a6 4 0 0 0 12 0M${x-18} ${y-6}h34M${x-18} ${y+2}h30M${x-18} ${y+10}h26`,
+ boat:(x,y)=>`M${x-40} ${y}h80l-12 16h-56zM${x} ${y}v-56M${x+3} ${y-52}c16 14 24 30 24 46h-24M${x-3} ${y-44}c-12 12-18 24-18 38h18M${x-60} ${y+26}c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0M${x-30} ${y+10}h4M${x+10} ${y+10}h4`,
+ lamp:(x,y)=>`M${x-26} ${y}c6-10 26-12 40-8h10l14-8-4 12c-4 10-20 16-36 16s-26-4-24-12zM${x-6} ${y-10}c-6-10 0-18 4-24c4 8 8 14 2 22M${x-10} ${y+24}h24`,
+ cave:(x,y)=>`M${x-60} ${y+30}c4-50 30-70 60-70s56 20 60 70M${x-24} ${y+30}c0-24 10-36 24-36s24 12 24 36M${x-50} ${y}l8 3M${x+40} ${y-10}l7 4M${x-70} ${y+30}h140`,
+ waves:(x,y)=>`M${x-70} ${y}c12-8 23-8 35 0s23 8 35 0 23-8 35 0 23 8 35 0M${x-60} ${y+14}c12-8 23-8 35 0s23 8 35 0 23-8 35 0M${x-40} ${y+28}c10-6 20-6 30 0s20 6 30 0`,
+ mount:(x,y)=>`M${x-80} ${y+40}l40-50 18 16 30-50 52 84M${x-10} ${y-44}l-8 18M${x-6} ${y-30}l-8 16M${x+4} ${y-20}l-6 14M${x-44} ${y-4}l-6 10`,
+ bush:(x,y)=>`M${x-24} ${y+20}c-10-12 0-26 12-22c2-14 22-14 24 0c12-4 20 12 10 22zM${x-6} ${y-4}c-4-10 2-18 6-24c2 8 8 12 2 22M${x+8} ${y-2}c-2-8 2-12 4-16c2 6 4 10 0 16M${x-30} ${y+24}h60`,
+ tent:(x,y)=>`M${x-40} ${y+24}l40-44 40 44zM${x} ${y-20}v44M${x-14} ${y+24}l14-26 14 26M${x-50} ${y+24}h100M${x-40} ${y+24}l-10 6M${x+40} ${y+24}l10 6`,
+ river:(x,y)=>`M${x-70} ${y-20}c30 0 30 30 60 30s40-24 80-14M${x-70} ${y-4}c30 0 30 30 60 30s40-24 80-14M${x-40} ${y+2}h6M${x+20} ${y+8}h6`,
+ flowers:(x,y)=>[[0,0],[30,8],[-28,10]].map(([a,b])=>`M${x+a} ${y+b+24}v-20M${x+a-5} ${y+b}a5 5 0 1 0 10 0a5 5 0 1 0-10 0M${x+a} ${y+b+14}l7-5`).join(''),
+ fish:(x,y)=>`M${x-24} ${y}c10-12 30-12 40 0c-10 12-30 12-40 0zM${x+16} ${y}l12-9v18zM${x-14} ${y-2}h1M${x-4} ${y-8}c2 4 2 12 0 16`,
+ sheep:(x,y)=>`M${x-24} ${y}c-6-10 4-18 12-14c4-8 18-8 22 0c8-4 18 4 12 14c4 8-6 16-14 12c-4 6-18 6-22 0c-8 4-16-6-10-12zM${x+22} ${y-8}c6-2 12 2 10 8s-8 6-10 2M${x-14} ${y+16}v10M${x-2} ${y+18}v10M${x+10} ${y+18}v10`,
+};
+const STARS=(x,y)=>`M${x-4} ${y}h8M${x} ${y-4}v8`;
+function bgTile(b){const[,,,base,line,set]=b,W=440;const r=(n=>()=>(n=(n*9301+49297)%233280)/233280)(base.charCodeAt(2)*131+set.length*17);
+ let s=`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${W}' viewBox='0 0 ${W} ${W}'><rect width='${W}' height='${W}' fill='${base}'/>`;
+ for(let i=0;i<380;i++)s+=`<rect x='${(r()*W).toFixed(1)}' y='${(r()*W).toFixed(1)}' width='${(.7+r()*1.3).toFixed(1)}' height='${(.7+r()*1.1).toFixed(1)}' fill='${i%3?line:'#FFF8EA'}' opacity='${(.16+r()*.24).toFixed(2)}'/>`;
+ for(let i=0;i<9;i++)s+=`<ellipse cx='${(r()*W).toFixed(0)}' cy='${(r()*W).toFixed(0)}' rx='${(40+r()*80).toFixed(0)}' ry='${(24+r()*40).toFixed(0)}' fill='${i%2?line:'#FFF8EA'}' opacity='.08'/>`;
+ const pool=[...set,...(['tree','scroll','lamp','hills','fish','sheep','boat','tent','city','waves'].filter((_,q)=>(q+set[0])%2===0))],cw=88,ch=88;let g='';
+ for(let y=ch/2;y<W;y+=ch)for(let x=cw/2+(Math.round(y/ch)%2?cw/2:0);x<W+cw/2;x+=cw){if(r()<.15)continue;const it=pool[Math.floor(r()*pool.length)];g+=scItem(it,(x+(r()-.5)*24)%W,y+(r()-.5)*24,.36*(.85+r()*.3),((r()-.5)*24).toFixed(0))}
+ s+=`<g stroke='${SEP}' stroke-width='2.8' stroke-linejoin='round' stroke-linecap='round' fill='none' opacity='.3'>${g}</g>`;
+ return 'url("data:image/svg+xml,'+encodeURIComponent(s+'</svg>')+'")'}
+const BGC=new Map();const bgCss=b=>{if(!BGC.has(b[0]))BGC.set(b[0],bgTile(b));return BGC.get(b[0])};
+const DIFF=[
+ {n:'Débutant',opt:3,t:0,hint:1,m:1,lg:'Ligue Bronze',d:'3 choix, indices'},
+ {n:'Intermédiaire',opt:4,t:0,hint:1,m:2,lg:'Ligue Argent',d:'4 choix, indices'},
+ {n:'Difficile',opt:4,t:20,hint:0,m:3,lg:'Ligue Or',d:'20 s, sans indice'},
+ {n:'Expert',opt:4,t:12,hint:0,m:4,lg:'Ligue Diamant',d:'12 s, sans indice'}];
+const ERAS=['Les origines','Les patriarches',"L'Exode et la Terre promise",'Le royaume','Exil et retour','Jésus',"L'Église et l'espérance"];
+const TH={creation:'La Création',alliance:'Les alliances',miracles:'Les miracles',prophetes:'Les prophètes',femmes:'Les femmes de la Bible',rois:'Rois et reines',foi:'La foi',famille:'Familles',pardon:'Le pardon',priere:'La prière',voyage:'Les voyages',enseignement:'Les enseignements'};
+const CH=['miracles','prophetes','femmes','rois','alliance','foi'];
+
+// Épisodes : [titre, ère, à lire, réf. extrait, extrait (Louis Segond 1910), résumé, questions]
+// question : [difficulté 1-4, question, bonne réponse, [fausses], référence, personnages, thèmes]
+const L=[
+['La Création',0,'Genèse 1 – 2','Genèse 1:1-3',"Au commencement, Dieu créa les cieux et la terre. La terre était informe et vide: il y avait des ténèbres à la surface de l'abîme, et l'esprit de Dieu se mouvait au-dessus des eaux. Dieu dit: Que la lumière soit! Et la lumière fut.",
+"Dieu crée le monde par sa parole : la lumière, le ciel, la terre, les plantes, les astres, les animaux, puis l'homme et la femme à son image. Le septième jour, il se repose. Il place Adam dans le jardin d'Éden et lui donne Ève pour compagne.",[
+[1,"Qu'est-ce que Dieu crée le premier jour ?","La lumière",["Les animaux","Le soleil","L'homme"],"Genèse 1:3","","creation"],
+[1,"Quel jour Dieu se repose-t-il ?","Le septième",["Le sixième","Le premier","Le dixième"],"Genèse 2:2","","creation"],
+[2,"De quoi Dieu forme-t-il l'homme ?","De la poussière de la terre",["D'une côte","D'une pierre","De l'eau"],"Genèse 2:7","Adam","creation"],
+[2,"Comment s'appelle le jardin où Dieu place l'homme ?","Éden",["Gethsémané","Goshen","Canaan"],"Genèse 2:8","Adam","creation"],
+[3,"De quel arbre Dieu interdit-il de manger ?","L'arbre de la connaissance du bien et du mal",["L'arbre de vie","Le figuier","L'olivier"],"Genèse 2:17","Adam","creation|alliance"],
+[4,"Combien de bras de fleuve sortent d'Éden selon Genèse 2 ?","Quatre",["Deux","Trois","Sept"],"Genèse 2:10","","creation"]]],
+['La chute',0,'Genèse 3 – 4','Genèse 3:8-9',"Alors ils entendirent la voix de l'Éternel Dieu, qui parcourait le jardin vers le soir, et l'homme et sa femme se cachèrent loin de la face de l'Éternel Dieu, au milieu des arbres du jardin. Mais l'Éternel Dieu appela l'homme, et lui dit: Où es-tu?",
+"Le serpent pousse Ève à manger du fruit défendu, et Adam en mange aussi. Ils se cachent, puis doivent quitter le jardin. Plus tard, Caïn, jaloux, tue son frère Abel : le mal s'étend dans le monde, mais Dieu continue de veiller sur les hommes.",[
+[1,"Quel animal tente la femme ?","Le serpent",["Le lion","Le corbeau","Le loup"],"Genèse 3:1","Ève","femmes"],
+[1,"Quel nom Adam donne-t-il à sa femme ?","Ève",["Sara","Léa","Marie"],"Genèse 3:20","Adam|Ève","femmes|famille"],
+[2,"Avec quoi Adam et Ève se couvrent-ils d'abord ?","Des feuilles de figuier",["Des peaux de bêtes","Des feuilles d'olivier","Du lin"],"Genèse 3:7","Adam|Ève",""],
+[2,"Qui garde le chemin de l'arbre de vie après la chute ?","Des chérubins",["Un serpent","Abel","Un lion"],"Genèse 3:24","",""],
+[3,"Quel est le métier d'Abel ?","Berger",["Agriculteur","Forgeron","Pêcheur"],"Genèse 4:2","Abel|Caïn","famille"],
+[4,"Quel fils naît à Adam et Ève après la mort d'Abel ?","Seth",["Hénoc","Lamech","Énosch"],"Genèse 4:25","Adam|Ève","famille"]]],
+['Le déluge et Babel',0,'Genèse 6 – 9 et 11','Genèse 9:13',"J'ai placé mon arc dans la nue, et il servira de signe d'alliance entre moi et la terre.",
+"Le monde est devenu violent. Dieu demande à Noé de construire une arche pour sa famille et les animaux. Après le déluge, il fait alliance avec Noé et donne l'arc-en-ciel comme signe. À Babel, les hommes veulent bâtir une tour jusqu'au ciel : Dieu brouille leur langage et les disperse.",[
+[1,"Qui construit l'arche ?","Noé",["Moïse","Abraham","Adam"],"Genèse 6:14","Noé","alliance"],
+[1,"Quel signe Dieu donne-t-il après le déluge ?","Un arc-en-ciel",["Une étoile","Une colombe","Un buisson ardent"],"Genèse 9:13","Noé","alliance"],
+[2,"Que rapporte la colombe à Noé ?","Une feuille d'olivier",["Un épi de blé","Une branche de figuier","Rien du tout"],"Genèse 8:11","Noé",""],
+[2,"Combien de fils a Noé ?","Trois",["Deux","Sept","Douze"],"Genèse 6:10","Noé","famille"],
+[3,"Pourquoi la ville s'appelle-t-elle Babel ?","Dieu y a confondu le langage",["On y adorait Baal","Nimrod lui a donné son nom","Elle était bâtie en briques"],"Genèse 11:9","",""],
+[4,"Sur quelles montagnes l'arche s'arrête-t-elle ?","Les montagnes d'Ararat",["Le mont Sinaï","Le mont Carmel","Le mont des Oliviers"],"Genèse 8:4","Noé",""]]],
+['Abraham',1,'Genèse 12, 15, 18 – 22','Genèse 12:1-2',"L'Éternel dit à Abram: Va-t'en de ton pays, de ta patrie, et de la maison de ton père, dans le pays que je te montrerai. Je ferai de toi une grande nation, et je te bénirai; je rendrai ton nom grand, et tu seras une source de bénédiction.",
+"Dieu appelle Abram à quitter son pays et lui promet une descendance immense. Malgré la longue attente, Abraham fait confiance. Sara, très âgée, met au monde Isaac. Dieu met ensuite la foi d'Abraham à l'épreuve sur le mont Morija, et pourvoit lui-même un bélier.",[
+[1,"Quel était le nom d'Abraham avant que Dieu le change ?","Abram",["Abel","Aaron","Abner"],"Genèse 17:5","Abraham","alliance"],
+[1,"Comment s'appelle le fils promis d'Abraham et Sara ?","Isaac",["Ismaël","Jacob","Joseph"],"Genèse 21:3","Abraham|Sara","famille|femmes|foi"],
+[2,"Pourquoi Sara rit-elle ?","On lui annonce un fils malgré son grand âge",["Abraham a fait une plaisanterie","Elle voit Sodome brûler","Isaac danse devant elle"],"Genèse 18:12","Sara","femmes|foi"],
+[2,"Que devient la femme de Lot en regardant en arrière ?","Une statue de sel",["Une pierre","Aveugle","Une colonne de feu"],"Genèse 19:26","Lot","femmes"],
+[3,"Qui est la mère d'Ismaël ?","Agar",["Sara","Rebecca","Rachel"],"Genèse 16:15","Agar|Abraham","femmes|famille"],
+[4,"Quel roi de Salem, prêtre du Très-Haut, bénit Abram ?","Melchisédek",["Abimélec","Pharaon","Nimrod"],"Genèse 14:18","Abraham|Melchisédek","rois"]]],
+['Jacob et Joseph',1,'Genèse 25 – 27, 32, 37, 39 – 45, 50','Genèse 50:20',"Vous aviez médité de me faire du mal: Dieu l'a changé en bien, pour accomplir ce qui arrive aujourd'hui, pour sauver la vie à un peuple nombreux.",
+"Jacob obtient la bénédiction de son père à la place d'Ésaü, puis reçoit le nom d'Israël. Son fils préféré, Joseph, est vendu par ses frères et emmené en Égypte. En expliquant les rêves de Pharaon, il devient gouverneur, sauve sa famille de la famine et pardonne à ses frères.",[
+[1,"Quel cadeau Jacob fait-il à Joseph ?","Une tunique de plusieurs couleurs",["Un anneau d'or","Un âne","Un bâton"],"Genèse 37:3","Joseph|Jacob","famille"],
+[1,"Dans quel pays Joseph est-il emmené ?","L'Égypte",["Babylone","Canaan","Ninive"],"Genèse 37:28","Joseph","voyage"],
+[2,"Contre quoi Ésaü vend-il son droit d'aînesse ?","Un plat de lentilles",["Trente pièces d'argent","Un troupeau","Une tunique"],"Genèse 25:34","Ésaü|Jacob","famille"],
+[2,"Quel nouveau nom Jacob reçoit-il ?","Israël",["Juda","Benjamin","Édom"],"Genèse 32:28","Jacob","alliance"],
+[3,"Combien d'années d'abondance annoncent les rêves de Pharaon ?","Sept",["Trois","Douze","Quarante"],"Genèse 41:29","Joseph","prophetes"],
+[4,"Quel frère propose de vendre Joseph plutôt que de le tuer ?","Juda",["Ruben","Siméon","Benjamin"],"Genèse 37:26","Joseph|Juda","famille|pardon"]]],
+["L'Exode",2,'Exode 1 – 3, 7 – 15','Exode 14:21-22',"Moïse étendit sa main sur la mer. Et l'Éternel refoula la mer par un vent d'orient, qui souffla avec impétuosité toute la nuit; il mit la mer à sec, et les eaux se fendirent. Les enfants d'Israël entrèrent au milieu de la mer à sec, et les eaux formaient comme une muraille à leur droite et à leur gauche.",
+"En Égypte, les descendants de Jacob sont devenus esclaves. Dieu appelle Moïse depuis un buisson ardent. Après dix plaies, Pharaon laisse partir le peuple, qui traverse la mer Rouge à pied sec. C'est la première Pâque, la fête de la libération.",[
+[1,"Où la mère de Moïse le cache-t-elle ?","Dans une corbeille au bord du Nil",["Dans une grotte","Dans le palais","Dans le désert"],"Exode 2:3","Moïse","femmes"],
+[1,"Quelle mer Dieu ouvre-t-il devant Israël ?","La mer Rouge",["La mer Morte","La mer de Galilée","La Méditerranée"],"Exode 14:21","Moïse","miracles"],
+[2,"Comment Dieu parle-t-il à Moïse la première fois ?","Dans un buisson ardent",["Dans un rêve","Par un ange près du fleuve","Dans une nuée"],"Exode 3:2","Moïse","miracles|prophetes"],
+[2,"Combien de plaies frappent l'Égypte ?","Dix",["Sept","Douze","Cinq"],"Exode 7 – 12","Moïse","miracles"],
+[3,"Qui parle à Pharaon à la place de Moïse ?","Aaron",["Josué","Jéthro","Caleb"],"Exode 4:14","Moïse|Aaron","prophetes"],
+[4,"Quelle prophétesse chante après la traversée de la mer ?","Marie, la sœur d'Aaron",["Débora","Houlda","Anne"],"Exode 15:20","Myriam","femmes|prophetes"]]],
+['Le Sinaï et le désert',2,'Exode 16 – 20, 32 ; Nombres 13 – 14','Exode 20:2-3',"Je suis l'Éternel, ton Dieu, qui t'ai fait sortir du pays d'Égypte, de la maison de servitude. Tu n'auras pas d'autres dieux devant ma face.",
+"Dans le désert, Dieu nourrit son peuple avec la manne. Au mont Sinaï, il donne les dix commandements et fait alliance avec Israël. Mais le peuple fabrique un veau d'or. Faute de confiance, Israël erre quarante ans avant d'entrer en Canaan.",[
+[1,"Sur quelle montagne Dieu donne-t-il les dix commandements ?","Le mont Sinaï",["Le mont Carmel","Le mont Sion","Le mont Nebo"],"Exode 19:20","Moïse","alliance"],
+[1,"Quelle nourriture tombe du ciel dans le désert ?","La manne",["Du pain azyme","Des figues","Du miel"],"Exode 16:15","Moïse","miracles"],
+[2,"Que fabrique le peuple pendant que Moïse est sur la montagne ?","Un veau d'or",["Un serpent d'airain","Une statue de Baal","L'arche"],"Exode 32:4","Aaron|Moïse",""],
+[2,"Sur quoi les commandements sont-ils écrits ?","Deux tables de pierre",["Un rouleau","Des tablettes d'argile","Une peau"],"Exode 31:18","Moïse","alliance"],
+[3,"Combien d'années Israël erre-t-il dans le désert ?","Quarante",["Sept","Douze","Soixante-dix"],"Nombres 14:33","Moïse","foi"],
+[4,"Quel animal parle au prophète Balaam ?","Son ânesse",["Un serpent","Un corbeau","Un lion"],"Nombres 22:28","Balaam","miracles|prophetes"]]],
+['Josué, les juges et Ruth',2,'Josué 1 – 6 ; Juges 4, 6 – 7, 16 ; Ruth 1 – 4','Josué 1:9',"Ne t'ai-je pas donné cet ordre: Fortifie-toi et prends courage? Ne t'effraie point et ne t'épouvante point, car l'Éternel, ton Dieu, est avec toi dans tout ce que tu entreprendras.",
+"Josué conduit Israël dans la Terre promise et les murailles de Jéricho tombent. Ensuite, le peuple oublie Dieu à plusieurs reprises, et des juges comme Débora, Gédéon et Samson le délivrent. Ruth, une étrangère fidèle, deviendra l'arrière-grand-mère du roi David.",[
+[1,"Quelle ville voit ses murailles tomber ?","Jéricho",["Aï","Jérusalem","Ninive"],"Josué 6:20","Josué","miracles|foi"],
+[1,"D'où vient la force de Samson ?","De ses cheveux jamais coupés, signe de sa consécration",["D'une épée","D'une potion","De son armure"],"Juges 16:17","Samson|Dalila","miracles"],
+[2,"Qui succède à Moïse pour conduire le peuple ?","Josué",["Caleb","Aaron","Gédéon"],"Josué 1:1","Josué",""],
+[2,"Quelle femme est juge en Israël ?","Débora",["Ruth","Rahab","Noémi"],"Juges 4:4","Débora","femmes|prophetes"],
+[3,"Que promet Ruth à Noémi ?","Ton peuple sera mon peuple",["Je retournerai à Moab","Je t'oublierai","Va sans moi"],"Ruth 1:16","Ruth|Noémi","femmes|famille|foi"],
+[4,"Avec combien d'hommes Gédéon bat-il Madian ?","Trois cents",["Mille","Douze","Trente mille"],"Juges 7:7","Gédéon","miracles|foi"]]],
+['Samuel et David',3,'1 Samuel 1 – 3, 16 – 18 ; 2 Samuel 7, 11 – 12','1 Samuel 16:7',"Et l'Éternel dit à Samuel: Ne prends point garde à son apparence et à la hauteur de sa taille, car je l'ai rejeté. L'Éternel ne considère pas ce que l'homme considère; l'homme regarde à ce qui frappe les yeux, mais l'Éternel regarde au cœur.",
+"Anne prie pour avoir un fils : Samuel, qui devient prophète. Le peuple réclame un roi et Saül est choisi, puis rejeté. Le jeune berger David bat Goliath et devient roi. Il commet de graves fautes mais se repent, et Dieu lui promet une dynastie sans fin.",[
+[1,"Avec quoi David bat-il Goliath ?","Une fronde et une pierre",["Une épée","Un arc","Une lance"],"1 Samuel 17:49","David|Goliath","rois|foi"],
+[1,"De quel instrument David joue-t-il pour Saül ?","La harpe",["La trompette","Le tambourin","La flûte"],"1 Samuel 16:23","David|Saül","rois"],
+[2,"Qui est le premier roi d'Israël ?","Saül",["David","Salomon","Samuel"],"1 Samuel 10:1","Saül|Samuel","rois"],
+[2,"Quelle mère prie au sanctuaire pour avoir un fils ?","Anne",["Élisabeth","Rachel","Bath-Schéba"],"1 Samuel 1:10","Anne|Samuel","femmes|priere|foi"],
+[3,"Quel fils de Saül est le grand ami de David ?","Jonathan",["Absalom","Joab","Nathan"],"1 Samuel 18:1","David|Jonathan","rois"],
+[4,"Quel prophète reproche à David son péché avec Bath-Schéba ?","Nathan",["Élie","Gad","Samuel"],"2 Samuel 12:7","David|Nathan","prophetes|rois|pardon"]]],
+['Salomon et Élie',3,'1 Rois 3, 6, 10 – 12, 17 – 18 ; 2 Rois 2','1 Rois 3:9',"Accorde donc à ton serviteur un cœur intelligent pour juger ton peuple, pour discerner le bien du mal! Car qui pourrait juger ton peuple, ce peuple si nombreux?",
+"Salomon demande la sagesse et bâtit le Temple de Jérusalem. Après lui, le royaume se divise en deux : Israël au nord, Juda au sud. Le prophète Élie affronte les prophètes de Baal au mont Carmel, puis il est enlevé au ciel.",[
+[1,"Que demande Salomon à Dieu ?","La sagesse",["La richesse","Une longue vie","La victoire"],"1 Rois 3:9","Salomon","rois|priere"],
+[1,"Qui construit le Temple de Jérusalem ?","Salomon",["David","Saül","Ézéchias"],"1 Rois 6:1","Salomon","rois"],
+[2,"Quels oiseaux nourrissent Élie près du torrent ?","Des corbeaux",["Des colombes","Des aigles","Des cailles"],"1 Rois 17:6","Élie","prophetes|miracles"],
+[2,"Comment Élie monte-t-il au ciel ?","Dans un tourbillon, avec un char de feu",["Sur une échelle","Porté par des anges","Sur une nuée"],"2 Rois 2:11","Élie|Élisée","prophetes|miracles"],
+[3,"Quelle reine vient éprouver la sagesse de Salomon ?","La reine de Séba",["Jézabel","Esther","Vasthi"],"1 Rois 10:1","Salomon","rois|femmes"],
+[4,"Sur quelle montagne Élie défie-t-il les prophètes de Baal ?","Le mont Carmel",["Le mont Horeb","Le mont Thabor","Le mont Hermon"],"1 Rois 18:19","Élie","prophetes|miracles|foi"]]],
+["Les prophètes et l'exil",4,'Jonas 1 – 4 ; 2 Rois 25 ; Daniel 1, 3, 6','Daniel 6:22',"Mon Dieu a envoyé son ange et fermé la gueule des lions, qui ne m'ont fait aucun mal, parce que j'ai été trouvé innocent devant lui…",
+"Les prophètes appellent le peuple à revenir à Dieu. Jonas prêche à Ninive, qui se repent. Le royaume du nord tombe, puis Jérusalem est détruite par Nebucadnetsar et le peuple est déporté à Babylone. Là-bas, Daniel et ses amis restent fidèles, même face aux lions et à la fournaise.",[
+[1,"Qui est avalé par un grand poisson ?","Jonas",["Élie","Daniel","Pierre"],"Jonas 2:1","Jonas","prophetes|miracles"],
+[1,"Dans quelle fosse Daniel est-il jeté ?","La fosse aux lions",["Une citerne vide","La fournaise","Une prison"],"Daniel 6:16","Daniel","prophetes|miracles|foi"],
+[2,"Vers quelle ville Jonas est-il envoyé ?","Ninive",["Babylone","Tyr","Jéricho"],"Jonas 1:2","Jonas","prophetes|pardon"],
+[2,"Quel roi emmène Juda en exil à Babylone ?","Nebucadnetsar",["Cyrus","Pharaon","Achab"],"2 Rois 25:8","Nebucadnetsar","rois"],
+[3,"Combien d'hommes sont jetés dans la fournaise ardente ?","Trois",["Deux","Sept","Douze"],"Daniel 3:23","Daniel","miracles|foi"],
+[4,"Combien d'années doit durer l'exil selon Jérémie ?","Soixante-dix",["Quarante","Sept","Quatre cents"],"Jérémie 29:10","Jérémie","prophetes"]]],
+['Le retour',4,'Esdras 1, 3 ; Néhémie 2, 8 ; Esther 2 – 9','Néhémie 8:10',"…ne vous affligez pas, car la joie de l'Éternel sera votre force.",
+"Le roi perse Cyrus permet aux exilés de rentrer. Le Temple est reconstruit, Néhémie relève les murailles et Esdras relit la Loi devant le peuple. En Perse, la reine Esther risque sa vie pour sauver les Juifs.",[
+[1,"Quelle reine sauve son peuple en Perse ?","Esther",["Vasthi","Jézabel","Ruth"],"Esther 4:16","Esther","femmes|rois|foi"],
+[1,"Que reconstruit Néhémie ?","Les murailles de Jérusalem",["L'arche","Le palais de Suse","La tour de Babel"],"Néhémie 2:17","Néhémie",""],
+[2,"Quel roi perse permet aux exilés de rentrer ?","Cyrus",["Nebucadnetsar","Darius le Mède","Xerxès"],"Esdras 1:1","Cyrus","rois|prophetes"],
+[2,"Quel cousin a élevé Esther ?","Mardochée",["Haman","Esdras","Néhémie"],"Esther 2:7","Esther|Mardochée","femmes|famille"],
+[3,"Quel scribe lit la Loi devant tout le peuple ?","Esdras",["Néhémie","Aggée","Zacharie"],"Néhémie 8:2","Esdras","alliance"],
+[4,"Quelle fête rappelle la délivrance racontée dans Esther ?","Pourim",["Pâque","Hanoucca","Les Tabernacles"],"Esther 9:26","Esther","femmes"]]],
+['La naissance de Jésus',5,'Matthieu 1 – 2 ; Luc 1 – 2','Luc 2:10-11',"Mais l'ange leur dit: Ne craignez point; car je vous annonce une bonne nouvelle, qui sera pour tout le peuple le sujet d'une grande joie: c'est qu'aujourd'hui, dans la ville de David, il vous est né un Sauveur, qui est le Christ, le Seigneur.",
+"L'ange Gabriel annonce à Marie qu'elle mettra au monde le Fils de Dieu. Jésus naît à Bethléem ; des bergers puis des mages viennent l'adorer. Pour échapper à Hérode, Joseph et Marie fuient en Égypte, avant de s'installer à Nazareth.",[
+[1,"Dans quelle ville naît Jésus ?","Bethléem",["Nazareth","Jérusalem","Capernaüm"],"Luc 2:4-7","Jésus|Marie|Joseph","prophetes"],
+[1,"Quel ange annonce la naissance à Marie ?","Gabriel",["Michel","Raphaël","Uriel"],"Luc 1:26","Marie","femmes"],
+[2,"Qui vient d'Orient, guidé par une étoile ?","Des mages",["Des bergers","Des prêtres","Des soldats romains"],"Matthieu 2:1","Jésus","voyage"],
+[2,"Quelle parente de Marie attend Jean-Baptiste ?","Élisabeth",["Anne","Marthe","Salomé"],"Luc 1:36","Élisabeth|Marie","femmes|famille"],
+[3,"Où la famille fuit-elle pour échapper à Hérode ?","En Égypte",["À Nazareth","En Galilée","À Babylone"],"Matthieu 2:14","Joseph|Marie|Jésus","voyage|famille"],
+[4,"Quel vieil homme prend Jésus dans ses bras au Temple ?","Siméon",["Zacharie","Nicodème","Gamaliel"],"Luc 2:28","Siméon|Jésus","prophetes"]]],
+['Le ministère de Jésus',5,'Matthieu 3 – 7, 14 ; Luc 15, 19 ; Jean 2','Luc 15:20',"Et il se leva, et alla vers son père. Comme il était encore loin, son père le vit et fut ému de compassion, il courut se jeter à son cou et le baisa.",
+"Jésus est baptisé par Jean, choisit douze apôtres et annonce le royaume de Dieu. Il guérit, nourrit les foules et raconte des paraboles comme celle du fils prodigue. Il accueille ceux que l'on rejette, comme Zachée.",[
+[1,"Qui baptise Jésus dans le Jourdain ?","Jean-Baptiste",["Pierre","Jean l'apôtre","André"],"Matthieu 3:13","Jean-Baptiste|Jésus",""],
+[1,"Combien d'apôtres Jésus choisit-il ?","Douze",["Sept","Soixante-dix","Trois"],"Luc 6:13","Jésus",""],
+[2,"Quel est le premier miracle de Jésus selon Jean ?","L'eau changée en vin à Cana",["La multiplication des pains","La marche sur l'eau","La guérison d'un aveugle"],"Jean 2:11","Jésus","miracles"],
+[2,"Dans quelle parabole un père accueille-t-il son fils revenu ?","Le fils prodigue",["Le bon Samaritain","Le semeur","Les talents"],"Luc 15:20","Jésus","enseignement|pardon|famille"],
+[3,"Qui monte sur un sycomore pour voir Jésus ?","Zachée",["Nicodème","Bartimée","Lazare"],"Luc 19:4","Zachée|Jésus","pardon"],
+[4,"Combien de paniers restent après le repas des cinq mille ?","Douze",["Sept","Cinq","Trois"],"Matthieu 14:20","Jésus","miracles"]]],
+['La Passion et la résurrection',5,'Matthieu 26 – 28 ; Luc 22 – 24 ; Jean 20','Luc 24:5-6',"…Pourquoi cherchez-vous parmi les morts celui qui est vivant? Il n'est point ici, mais il est ressuscité.",
+"Jésus entre à Jérusalem, partage un dernier repas avec ses disciples, puis prie à Gethsémané. Trahi par Judas et renié par Pierre, il est crucifié. Le troisième jour, le tombeau est vide : il est ressuscité et apparaît à ses disciples.",[
+[1,"Quel disciple trahit Jésus ?","Judas",["Pierre","Thomas","Jacques"],"Matthieu 26:14","Judas|Jésus",""],
+[1,"Quel jour après sa mort Jésus ressuscite-t-il ?","Le troisième jour",["Le premier jour","Le septième jour","Le quarantième jour"],"Luc 24:7","Jésus","miracles|foi"],
+[2,"Combien de fois Pierre renie-t-il Jésus ?","Trois",["Une","Deux","Sept"],"Luc 22:61","Pierre","pardon"],
+[2,"Qui voit en premier Jésus ressuscité selon Jean ?","Marie de Magdala",["Pierre","Jean","Thomas"],"Jean 20:16","Marie de Magdala","femmes"],
+[3,"Dans quel jardin Jésus prie-t-il avant son arrestation ?","Gethsémané",["Éden","Béthanie","Golgotha"],"Matthieu 26:36","Jésus","priere"],
+[4,"Qui est obligé de porter la croix de Jésus ?","Simon de Cyrène",["Joseph d'Arimathée","Nicodème","Barabbas"],"Luc 23:26","Simon de Cyrène",""]]],
+["L'Église naissante",6,'Actes 1 – 2, 7, 9, 11, 16','Actes 2:4',"Et ils furent tous remplis du Saint-Esprit, et se mirent à parler en d'autres langues, selon que l'Esprit leur donnait de s'exprimer.",
+"À la Pentecôte, l'Esprit saint descend sur les disciples et l'Église naît à Jérusalem. Étienne est le premier martyr. Saul, qui persécutait les chrétiens, rencontre Jésus sur le chemin de Damas et devient l'apôtre Paul, qui porte l'Évangile jusqu'à Rome.",[
+[1,"Lors de quelle fête l'Esprit descend-il sur les disciples ?","La Pentecôte",["La Pâque","Les Tabernacles","Pourim"],"Actes 2:1","Pierre","miracles"],
+[1,"Sur quel chemin Saul rencontre-t-il Jésus ?","Le chemin de Damas",["Le chemin d'Emmaüs","La route de Jéricho","La route de Gaza"],"Actes 9:3","Paul","voyage|foi"],
+[2,"Qui est le premier martyr chrétien ?","Étienne",["Jacques","Pierre","Philippe"],"Actes 7:59","Étienne","foi"],
+[2,"Quelle marchande de pourpre accueille Paul à Philippes ?","Lydie",["Priscille","Dorcas","Phoebé"],"Actes 16:14","Lydie|Paul","femmes|foi"],
+[3,"Quelle disciple Pierre ramène à la vie à Joppé ?","Tabitha (Dorcas)",["Lydie","Rhode","Saphira"],"Actes 9:40","Pierre|Tabitha","miracles|femmes"],
+[4,"Où les disciples sont-ils appelés chrétiens pour la première fois ?","À Antioche",["À Jérusalem","À Rome","À Corinthe"],"Actes 11:26","Barnabas|Paul",""]]],
+["L'Apocalypse",6,'Apocalypse 1, 21 – 22','Apocalypse 21:4',"Il essuiera toute larme de leurs yeux, et la mort ne sera plus, et il n'y aura plus ni deuil, ni cri, ni douleur, car les premières choses ont disparu.",
+"Exilé sur l'île de Patmos, Jean reçoit une vision pour encourager les Églises. Malgré les combats, Dieu a le dernier mot : il fait toutes choses nouvelles, et la nouvelle Jérusalem descend du ciel, là où il n'y a plus ni larmes ni mort.",[
+[1,"Qui écrit l'Apocalypse ?","Jean",["Paul","Pierre","Luc"],"Apocalypse 1:9","Jean","prophetes"],
+[1,"« Je suis l'alpha et… » ?","L'oméga",["Le bêta","Le zêta","Le sigma"],"Apocalypse 22:13","Jésus",""],
+[2,"À combien d'Églises Jean écrit-il ?","Sept",["Douze","Trois","Dix"],"Apocalypse 1:11","Jean",""],
+[2,"Sur quelle île Jean reçoit-il sa vision ?","Patmos",["Chypre","Malte","Crète"],"Apocalypse 1:9","Jean","prophetes"],
+[3,"Comment s'appelle la ville qui descend du ciel ?","La nouvelle Jérusalem",["La nouvelle Babylone","La Sion d'or","La cité de David"],"Apocalypse 21:2","","prophetes|alliance"],
+[4,"Combien de portes a la nouvelle Jérusalem ?","Douze",["Sept","Quatre","Trois"],"Apocalypse 21:12","",""]]]
+].map(([t,era,read,ref,txt,sum,q])=>({t,era,read,ref,txt,sum,q}));
+
+const VS={"Genèse 1:3": "Dieu dit: Que la lumière soit! Et la lumière fut.", "Genèse 2:2": "Dieu acheva au septième jour son oeuvre, qu'il avait faite: et il se reposa au septième jour de toute son oeuvre, qu'il avait faite.", "Genèse 2:7": "L'Eternel Dieu forma l'homme de la poussière de la terre, il souffla dans ses narines un souffle de vie et l'homme devint un être vivant.", "Genèse 2:8": "Puis l'Eternel Dieu planta un jardin en Eden, du côté de l'orient, et il y mit l'homme qu'il avait formé.", "Genèse 2:17": "mais tu ne mangeras pas de l'arbre de la connaissance du bien et du mal, car le jour où tu en mangeras, tu mourras.", "Genèse 2:10": "Un fleuve sortait d'Eden pour arroser le jardin, et de là il se divisait en quatre bras.", "Genèse 3:1": "Le serpent était le plus rusé de tous les animaux des champs, que l'Eternel Dieu avait faits. Il dit à la femme: Dieu a-t-il réellement dit: Vous ne mangerez pas de tous les arbres du jardin?", "Genèse 3:20": "Adam donna à sa femme le nom d'Eve: car elle a été la mère de tous les vivants.", "Genèse 3:7": "Les yeux de l'un et de l'autre s'ouvrirent, ils connurent qu'ils étaient nus, et ayant cousu des feuilles de figuier, ils s'en firent des ceintures.", "Genèse 3:24": "C'est ainsi qu'il chassa Adam; et il mit à l'orient du jardin d'Eden les chérubins qui agitent une épée flamboyante, pour garder le chemin de l'arbre de vie.", "Genèse 4:2": "Elle enfanta encore son frère Abel. Abel fut berger, et Caïn fut laboureur.", "Genèse 4:25": "Adam connut encore sa femme; elle enfanta un fils, et l'appela du nom de Seth, car, dit-elle, Dieu m'a donné un autre fils à la place d'Abel, que Caïn a tué.", "Genèse 6:14": "Fais-toi une arche de bois de gopher; tu disposeras cette arche en cellules, et tu l'enduiras de poix en dedans et en dehors.", "Genèse 9:13": "j'ai placé mon arc dans la nue, et il servira de signe d'alliance entre moi et la terre.", "Genèse 8:11": "La colombe revint à lui sur le soir; et voici, une feuille d'olivier arrachée était dans son bec. Noé connut ainsi que les eaux avaient diminué sur la terre.", "Genèse 6:10": "Noé engendra trois fils: Sem, Cham et Japhet.", "Genèse 11:9": "C'est pourquoi on l'appela du nom de Babel, car c'est là que l'Eternel confondit le langage de toute la terre, et c'est de là que l'Eternel les dispersa sur la face de toute la terre.", "Genèse 8:4": "Le septième mois, le dix-septième jour du mois, l'arche s'arrêta sur les montagnes d'Ararat.", "Genèse 17:5": "On ne t'appellera plus Abram; mais ton nom sera Abraham, car je te rends père d'une multitude de nations.", "Genèse 21:3": "Abraham donna le nom d'Isaac au fils qui lui était né, que Sara lui avait enfanté.", "Genèse 18:12": "Elle rit en elle-même, en disant: Maintenant que je suis vieille, aurais-je encore des désirs? Mon seigneur aussi est vieux.", "Genèse 19:26": "La femme de Lot regarda en arrière, et elle devint une statue de sel.", "Genèse 16:15": "Agar enfanta un fils à Abram; et Abram donna le nom d'Ismaël au fils qu'Agar lui enfanta.", "Genèse 14:18": "Melchisédek, roi de Salem, fit apporter du pain et du vin: il était sacrificateur du Dieu Très-Haut.", "Genèse 37:3": "Israël aimait Joseph plus que tous ses autres fils, parce qu'il l'avait eu dans sa vieillesse; et il lui fit une tunique de plusieurs couleurs.", "Genèse 37:28": "Au passage des marchands madianites, ils tirèrent et firent remonter Joseph hors de la citerne; et ils le vendirent pour vingt sicles d'argent aux Ismaélites, qui l'emmenèrent en Egypte.", "Genèse 25:34": "Alors Jacob donna à Esaü du pain et du potage de lentilles. Il mangea et but, puis se leva et s'en alla. C'est ainsi qu'Esaü méprisa le droit d'aînesse.", "Genèse 32:28": "Il dit encore: ton nom ne sera plus Jacob, mais tu seras appelé Israël; car tu as lutté avec Dieu et avec des hommes, et tu as été vainqueur.", "Genèse 41:29": "Voici, il y aura sept années de grande abondance dans tout le pays d'Egypte.", "Genèse 37:26": "Alors Juda dit à ses frères: Que gagnerons-nous à tuer notre frère et à cacher son sang?", "Exode 2:3": "Ne pouvant plus le cacher, elle prit une caisse de jonc, qu'elle enduisit de bitume et de poix; elle y mit l'enfant, et le déposa parmi les roseaux, sur le bord du fleuve.", "Exode 14:21": "Moïse étendit sa main sur la mer. Et l'Eternel refoula la mer par un vent d'orient, qui souffla avec impétuosité toute la nuit; il mit la mer à sec, et les eaux se fendirent.", "Exode 3:2": "L'ange de l'Eternel lui apparut dans une flamme de feu, au milieu d'un buisson. Moïse regarda; et voici, le buisson était tout en feu, et le buisson ne se consumait point.", "Exode 7 – 12": ["Exode 11:1", "L'Eternel dit à Moïse: Je ferai venir encore une plaie sur Pharaon et sur l'Egypte. Après cela, il vous laissera partir d'ici. Lorsqu'il vous laissera tout à fait aller, il vous chassera même d'ici."], "Exode 4:14": "Alors la colère de l'Eternel s'enflamma contre Moïse, et il dit: N'y a t-il pas ton frère Aaron, le Lévite? Je sais qu'il parlera facilement. Le voici lui-même, qui vient au-devant de toi; et, quand il te verra, il se réjouira dans son coeur.", "Exode 15:20": "Marie, la prophétesse, soeur d'Aaron, prit à sa main un tambourin, et toutes les femmes vinrent après elle, avec des tambourins et en dansant.", "Exode 19:20": "Ainsi l'Eternel descendit sur la montagne de Sinaï, sur le sommet de la montagne; l'Eternel appela Moïse sur le sommet de la montagne. Et Moïse monta.", "Exode 16:15": "Les enfants d'Israël regardèrent et ils se dirent l'un à l'autre: Qu'est-ce que cela? car ils ne savaient pas ce que c'était. Moïse leur dit: C'est le pain que L'Eternel vous donne pour nourriture.", "Exode 32:4": "Il les reçut de leurs mains, jeta l'or dans un moule, et fit un veau en fonte. Et ils dirent: Israël! voici ton dieu, qui t'a fait sortir du pays d'Egypte.", "Exode 31:18": "Lorsque l'Eternel eut achevé de parler à Moïse sur la montagne de Sinaï, il lui donna les deux tables du témoignage, tables de pierre, écrites du doigt de Dieu.", "Nombres 14:33": "et vos enfants paîtront quarante années dans le désert, et porteront la peine de vos infidélités, jusqu'à ce que vos cadavres soient tous tombés dans le désert.", "Nombres 22:28": "L'Eternel ouvrit la bouche de l'ânesse, et elle dit à Balaam: Que t'ai je fait, pour que tu m'aies frappée déjà trois fois?", "Josué 6:20": "Le peuple poussa des cris, et les sacrificateurs sonnèrent des trompettes. Lorsque le peuple entendit le son de la trompette, il poussa de grands cris, et la muraille s'écroula; le peuple monta dans la ville, chacun devant soi. Ils s'emparèrent de la ville,", "Juges 16:17": "il lui ouvrit tout son coeur, et lui dit: Le rasoir n'a point passé sur ma tête, parce que je suis consacré à Dieu dès le ventre de ma mère. Si j'étais rasé, ma force m'abandonnerait, je deviendrais faible, et je serais comme tout autre homme.", "Josué 1:1": "Après la mort de Moïse, serviteur de l'Eternel, l'Eternel dit à Josué, fils de Nun, serviteur de Moïse:", "Juges 4:4": "Dans ce temps-là, Débora, prophétesse, femme de Lappidoth, était juge en Israël.", "Ruth 1:16": "Ruth répondit: Ne me presse pas de te laisser, de retourner loin de toi! Où tu iras j'irai, où tu demeureras je demeurerai; ton peuple sera mon peuple, et ton Dieu sera mon Dieu;", "Juges 7:7": "Et l'Eternel dit à Gédéon: C'est par les trois cents hommes qui ont lapé, que je vous sauverai et que je livrerai Madian entre tes mains. Que tout le reste du peuple s'en aille chacun chez soi.", "1 Samuel 17:49": "Il mit la main dans sa gibecière, y prit une pierre, et la lança avec sa fronde; il frappa le Philistin au front, et la pierre s'enfonça dans le front du Philistin, qui tomba le visage contre terre.", "1 Samuel 16:23": "Et lorsque l'esprit de Dieu était sur Saül, David prenait la harpe et jouait de sa main; Saül respirait alors plus à l'aise et se trouvait soulagé, et le mauvais esprit se retirait de lui.", "1 Samuel 10:1": "Samuel prit une fiole d'huile, qu'il répandit sur la tête de Saül. Il le baisa, et dit: L'Eternel ne t'a-t-il pas oint pour que tu sois le chef de son héritage?", "1 Samuel 1:10": "Et, l'amertume dans l'âme, elle pria l'Eternel et versa des pleurs.", "1 Samuel 18:1": "David avait achevé de parler à Saül. Et dès lors l'âme de Jonathan fut attachée à l'âme de David, et Jonathan l'aima comme son âme.", "2 Samuel 12:7": "Et Nathan dit à David: Tu es cet homme-là! Ainsi parle l'Eternel, le Dieu d'Israël: Je t'ai oint pour roi sur Israël, et je t'ai délivré de la main de Saül;", "1 Rois 3:9": "Accorde donc à ton serviteur un coeur intelligent pour juger ton peuple, pour discerner le bien du mal! Car qui pourrait juger ton peuple, ce peuple si nombreux?", "1 Rois 6:1": "Ce fut la quatre cent quatre-vingtième année après la sortie des enfants d'Israël du pays d'Egypte que Salomon bâtit la maison à l'Eternel, la quatrième année de son règne sur Israël, au mois de Ziv, qui est le second mois.", "1 Rois 17:6": "Les corbeaux lui apportaient du pain et de la viande le matin, et du pain et de la viande le soir, et il buvait de l'eau du torrent.", "2 Rois 2:11": "Comme ils continuaient à marcher en parlant, voici, un char de feu et des chevaux de feu les séparèrent l'un de l'autre, et Elie monta au ciel dans un tourbillon.", "1 Rois 10:1": "La reine de Séba apprit la renommée que possédait Salomon, à la gloire de l'Eternel, et elle vint pour l'éprouver par des énigmes.", "1 Rois 18:19": "Fais maintenant rassembler tout Israël auprès de moi, à la montagne du Carmel, et aussi les quatre cent cinquante prophètes de Baal et les quatre cents prophètes d'Astarté qui mangent à la table de Jézabel.", "Jonas 2:1": "Jonas, dans le ventre du poisson, pria l'Eternel, son Dieu.", "Daniel 6:16": "Alors le roi donna l'ordre qu'on amenât Daniel, et qu'on le jetât dans la fosse aux lions. Le roi prit la parole et dit à Daniel: Puisse ton Dieu, que tu sers avec persévérance, te délivrer!", "Jonas 1:2": "Lève-toi, va à Ninive, la grande ville, et crie contre elle! car sa méchanceté est montée jusqu'à moi.", "2 Rois 25:8": "Le septième jour du cinquième mois, -c'était la dix-neuvième année du règne de Nebucadnetsar, roi de Babylone, -Nebuzaradan, chef des gardes, serviteur du roi de Babylone, entra dans Jérusalem.", "Daniel 3:23": "Et ces trois hommes, Schadrac, Méschac et Abed-Nego, tombèrent liés au milieu de la fournaise ardente.", "Jérémie 29:10": "Mais voici ce que dit l'Eternel: Dès que soixante-dix ans seront écoulés pour Babylone, je me souviendrai de vous, et j'accomplirai à votre égard ma bonne parole, en vous ramenant dans ce lieu.", "Esther 4:16": "Va, rassemble tous les Juifs qui se trouvent à Suse, et jeûnez pour moi, sans manger ni boire pendant trois jours, ni la nuit ni le jour. Moi aussi, je jeûnerai de même avec mes servantes, puis j'entrerai chez le roi, malgré la loi; et si je dois périr, je périrai.", "Néhémie 2:17": "Je leur dis alors: Vous voyez le malheureux état où nous sommes! Jérusalem est détruite, et ses portes sont consumées par le feu! Venez, rebâtissons la muraille de Jérusalem, et nous ne serons plus dans l'opprobre.", "Esdras 1:1": "La première année de Cyrus, roi de Perse, afin que s'accomplît la parole de l'Eternel prononcée par la bouche de Jérémie, l'Eternel réveilla l'esprit de Cyrus, roi de Perse, qui fit faire de vive voix et par écrit cette publication dans tout son royaume:", "Esther 2:7": "Il élevait Hadassa, qui est Esther, fille de son oncle; car elle n'avait ni père ni mère. La jeune fille était belle de taille et belle de figure. A la mort de son père et de sa mère, Mardochée l'avait adoptée pour fille.", "Néhémie 8:2": "Et le sacrificateur Esdras apporta la loi devant l'assemblée, composée d'hommes et de femmes et de tous ceux qui étaient capables de l'entendre. C'était le premier jour du septième mois.", "Esther 9:26": "C'est pourquoi on appela ces jours Purim, du nom de pur. D'après tout le contenu de cette lettre, d'après ce qu'ils avaient eux-mêmes vu et ce qui leur était arrivé,", "Luc 2:4-7": "Joseph aussi monta de la Galilée, de la ville de Nazareth, pour se rendre en Judée, dans la ville de David, appelée Bethléhem, parce qu'il était de la maison et de la famille de David, afin de se faire inscrire avec Marie, sa fiancée, qui était enceinte. Pendant qu'ils étaient là, le temps où Marie devait accoucher arriva, et elle enfanta son fils premier-né. Elle l'emmaillota, et le coucha dans une crèche, parce qu'il n'y avait pas de place pour eux dans l'hôtellerie.", "Luc 1:26": "Au sixième mois, l'ange Gabriel fut envoyé par Dieu dans une ville de Galilée, appelée Nazareth,", "Matthieu 2:1": "Jésus étant né à Bethléhem en Judée, au temps du roi Hérode, voici des mages d'Orient arrivèrent à Jérusalem,", "Luc 1:36": "Voici, Elisabeth, ta parente, a conçu, elle aussi, un fils en sa vieillesse, et celle qui était appelée stérile est dans son sixième mois.", "Matthieu 2:14": "Joseph se leva, prit de nuit le petit enfant et sa mère, et se retira en Egypte.", "Luc 2:28": "il le reçut dans ses bras, bénit Dieu, et dit:", "Matthieu 3:13": "Alors Jésus vint de la Galilée au Jourdain vers Jean, pour être baptisé par lui.", "Luc 6:13": "Quand le jour parut, il appela ses disciples, et il en choisit douze, auxquels il donna le nom d'apôtres:", "Jean 2:11": "Tel fut, à Cana en Galilée, le premier des miracles que fit Jésus. Il manifesta sa gloire, et ses disciples crurent en lui.", "Luc 15:20": "Et il se leva, et alla vers son père. Comme il était encore loin, son père le vit et fut ému de compassion, il courut se jeter à son cou et le baisa.", "Luc 19:4": "Il courut en avant, et monta sur un sycomore pour le voir, parce qu'il devait passer par là.", "Matthieu 14:20": "Tous mangèrent et furent rassasiés, et l'on emporta douze paniers pleins des morceaux qui restaient.", "Matthieu 26:14": "Alors l'un des douze, appelé Judas Iscariot, alla vers les principaux sacrificateurs,", "Luc 24:7": "et qu'il disait: Il faut que le Fils de l'homme soit livré entre les mains des pécheurs, qu'il soit crucifié, et qu'il ressuscite le troisième jour.", "Luc 22:61": "Le Seigneur, s'étant retourné, regarda Pierre. Et Pierre se souvint de la parole que le Seigneur lui avait dite: Avant que le coq chante aujourd'hui, tu me renieras trois fois.", "Jean 20:16": "Jésus lui dit: Marie! Elle se retourna, et lui dit en hébreu: Rabbouni! c'est-à-dire, Maître!", "Matthieu 26:36": "Là-dessus, Jésus alla avec eux dans un lieu appelé Gethsémané, et il dit aux disciples: Asseyez-vous ici, pendant que je m'éloignerai pour prier.", "Luc 23:26": "Comme ils l'emmenaient, ils prirent un certain Simon de Cyrène, qui revenait des champs, et ils le chargèrent de la croix, pour qu'il la porte derrière Jésus.", "Actes 2:1": "Le jour de la Pentecôte, ils étaient tous ensemble dans le même lieu.", "Actes 9:3": "Comme il était en chemin, et qu'il approchait de Damas, tout à coup une lumière venant du ciel resplendit autour de lui.", "Actes 7:59": "Et ils lapidaient Etienne, qui priait et disait: Seigneur Jésus, reçois mon esprit!", "Actes 16:14": "L'une d'elles, nommée Lydie, marchande de pourpre, de la ville de Thyatire, était une femme craignant Dieu, et elle écoutait. Le Seigneur lui ouvrit le coeur, pour qu'elle fût attentive à ce que disait Paul.", "Actes 9:40": "Pierre fit sortir tout le monde, se mit à genoux, et pria; puis, se tournant vers le corps, il dit: Tabitha, lève-toi! Elle ouvrit les yeux, et ayant vu Pierre, elle s'assit.", "Actes 11:26": "et, l'ayant trouvé, il l'amena à Antioche. Pendant toute une année, ils se réunirent aux assemblées de l'Eglise, et ils enseignèrent beaucoup de personnes. Ce fut à Antioche que, pour la première fois, les disciples furent appelés chrétiens.", "Apocalypse 1:9": "Moi Jean, votre frère, et qui ai part avec vous à la tribulation et au royaume et à la persévérance en Jésus, j'étais dans l'île appelée Patmos, à cause de la parole de Dieu et du témoignage de Jésus.", "Apocalypse 22:13": "Je suis l'alpha et l'oméga, le premier et le dernier, le commencement et la fin.", "Apocalypse 1:11": "qui disait: Ce que tu vois, écris-le dans un livre, et envoie-le aux sept Eglises, à Ephèse, à Smyrne, à Pergame, à Thyatire, à Sardes, à Philadelphie, et à Laodicée.", "Apocalypse 21:2": "Et je vis descendre du ciel, d'auprès de Dieu, la ville sainte, la nouvelle Jérusalem, préparée comme une épouse qui s'est parée pour son époux.", "Apocalypse 21:12": "Elle avait une grande et haute muraille. Elle avait douze portes, et sur les portes douze anges, et des noms écrits, ceux des douze tribus des fils d'Israël:"};
+function vcard(ref){const v=VS[ref];if(!v)return'';const[r,t]=Array.isArray(v)?v:[ref,v];return`<div class="vs"><small>${icon('book',18,'vertical-align:-4px;margin-right:4px')}${esc(r)} · Louis Segond 1910</small><p>« ${esc(t)} »</p></div>`}
+function recap(){if(!G.log||!G.log.length)return'';return`<div class="rcp"><div class="f" style="font-size:18px;padding:8px 0 2px">Revoir les réponses</div>${G.log.map(x=>`<details><summary><i>${icon(x.good?'ok':'ko',22)}</i><span>${esc(x.q.q)}<small>${esc(x.q.a)}${x.q.ref?' · '+esc(x.q.ref):''}</small></span></summary>${x.q.x?`<div class="vs ex" style="margin-top:8px"><p>${glo(x.q.x)}</p></div>`:''}${vcard(x.q.ref)}</details>`).join('')}</div>`}
+const DT={"dieu": "Dieu et la Trinité", "christ": "Le Christ", "esprit": "Le Saint-Esprit", "ecriture": "La Bible", "homme": "L'être humain", "salut": "Le salut", "eglise": "L'Église et les sacrements", "fin": "La fin des temps"};
+const DQ=[["dieu", 1, "Comment appelle-t-on la doctrine d'un seul Dieu en trois personnes ?", "La Trinité", ["Le modalisme", "Le trithéisme", "Le dualisme"], "Matthieu 28:19", "Père, Fils et Saint-Esprit : un seul Dieu en trois personnes. Le mot n'est pas dans la Bible, mais les grands credos l'utilisent pour résumer son enseignement.", 0], ["dieu", 2, "Que signifie « omniscient » ?", "Qui sait tout", ["Qui est partout", "Qui peut tout", "Qui ne change pas"], "Psaumes 139:4", "On parle aussi d'omniprésence (partout) et d'omnipotence (tout-puissant).", 0], ["dieu", 2, "Quel attribut dit que Dieu ne change pas ?", "L'immuabilité", ["L'omniprésence", "La transcendance", "L'aséité"], "Malachie 3:6", "La transcendance dit que Dieu dépasse le monde ; l'aséité, qu'il existe par lui-même.", 0], ["dieu", 3, "Quelle erreur ancienne voit le Père, le Fils et l'Esprit comme trois manières successives pour un seul Dieu de se montrer ?", "Le modalisme", ["L'arianisme", "Le déisme", "Le panthéisme"], "", "Aussi appelé sabellianisme, il a été rejeté par l'Église ancienne : les trois personnes existent ensemble, pas l'une après l'autre.", 0], ["dieu", 3, "Que dit le déisme ?", "Dieu a créé le monde puis ne s'en occupe plus", ["Dieu et le monde ne font qu'un", "Il existe plusieurs dieux", "On ne peut rien savoir de Dieu"], "", "Le panthéisme dit que tout est Dieu ; l'agnosticisme, qu'on ne peut pas savoir. Le christianisme affirme un Dieu créateur qui agit dans l'histoire.", 0], ["dieu", 4, "Quel concile de 325 affirme que le Fils est « de même nature » que le Père ?", "Nicée", ["Chalcédoine", "Trente", "Éphèse"], "", "Le symbole de Nicée, complété à Constantinople en 381, est reconnu par les orthodoxes, les catholiques et la plupart des protestants.", 0], ["christ", 1, "Que signifie le titre « Christ » ?", "Oint (Messie)", ["Sauveur", "Fils", "Prophète"], "", "Christos en grec traduit l'hébreu Mashiah : celui qui a reçu l'onction, comme les rois d'Israël.", 0], ["christ", 2, "Comment appelle-t-on le fait que le Fils de Dieu devienne homme ?", "L'incarnation", ["La transfiguration", "L'ascension", "La résurrection"], "Jean 1:14", "Incarnation vient du latin caro, « chair » : la Parole a été faite chair.", 0], ["christ", 2, "Selon la foi chrétienne historique, Jésus est…", "Vrai Dieu et vrai homme", ["Seulement un homme inspiré", "Un ange devenu homme", "Dieu sous l'apparence d'un homme"], "", "C'est la confession commune des grandes Églises depuis le concile de Chalcédoine.", 0], ["christ", 3, "Quel concile, en 451, définit les deux natures du Christ en une seule personne ?", "Chalcédoine", ["Nicée", "Constantinople", "Trente"], "", "Deux natures, divine et humaine, « sans confusion ni séparation ». Quelques Églises d'Orient, dites orientales, n'ont pas reçu cette formule.", 0], ["christ", 3, "Que soutenait l'arianisme ?", "Le Fils est la première créature du Père", ["Jésus n'avait qu'une apparence humaine", "Le Père a souffert sur la croix", "Jésus n'est pas ressuscité"], "", "Arius, prêtre d'Alexandrie, a été condamné au concile de Nicée en 325.", 0], ["christ", 4, "Le docétisme affirmait que Jésus…", "N'avait qu'une apparence de corps humain", ["Était un simple prophète", "Était le Père incarné", "Avait deux personnes"], "1 Jean 4:2", "Du grec dokein, « paraître ». Les premiers chrétiens l'ont rejeté en affirmant que le Christ est venu en chair.", 0], ["ecriture", 1, "Que désigne le « canon » de la Bible ?", "La liste des livres reconnus comme Écriture", ["Une traduction officielle", "Un chant de la liturgie", "Une règle de vie des moines"], "", "Kanôn signifie « règle » en grec : les livres qui font autorité pour la foi.", 0], ["ecriture", 2, "Que signifie l'inspiration des Écritures ?", "Dieu en est l'auteur à travers des auteurs humains", ["Les auteurs écrivaient avec enthousiasme", "Des anges ont dicté chaque mot", "Le sens change selon chaque lecteur"], "2 Timothée 3:16", "Les traditions précisent différemment comment Dieu et les auteurs humains agissent ensemble, mais toutes reconnaissent l'Écriture comme inspirée.", 0], ["ecriture", 2, "Combien de livres compte le Nouveau Testament ?", "27", ["22", "39", "66"], "", "Les Églises s'accordent sur ces 27 livres. Le nombre de livres de l'Ancien Testament varie selon les traditions.", 0], ["ecriture", 3, "Comment appelle-t-on les livres comme Tobie ou les Maccabées, reçus dans l'Ancien Testament par les catholiques et les orthodoxes, mais pas par les protestants ?", "Les deutérocanoniques", ["Les évangiles apocryphes", "Les épîtres pastorales", "Les livres historiques"], "", "Les protestants les appellent souvent « apocryphes » et les mettent parfois à part, entre les deux Testaments.", 0], ["ecriture", 3, "Que veut dire « Sola Scriptura » ?", "L'Écriture seule est l'autorité suprême", ["Seule la Bible latine fait foi", "Chacun lit la Bible seul", "Seuls les prêtres lisent l'Écriture"], "", "Un principe de la Réforme. Catholiques et orthodoxes reçoivent l'Écriture avec la Tradition de l'Église.", 0], ["ecriture", 4, "Que désigne l'« inerrance » biblique ?", "L'idée que l'Écriture est sans erreur dans ce qu'elle affirme", ["L'idée qu'aucune copie n'a de faute", "Une méthode de traduction mot à mot", "L'interdiction de traduire la Bible"], "", "Une position surtout défendue chez les évangéliques. Sa portée exacte est débattue, par exemple pour les questions de science ou d'histoire.", 0], ["homme", 1, "Selon Genèse 1, à l'image de qui l'être humain est-il créé ?", "De Dieu", ["Des anges", "Des animaux", "D'Adam"], "Genèse 1:27", "On parle d'Imago Dei. Ce que recouvre cette image (raison, relation, mission de gérer la création) fait l'objet de plusieurs lectures.", 0], ["homme", 2, "Comment appelle-t-on la vision de l'être humain en deux parties, le corps et l'âme ?", "La dichotomie", ["La trichotomie", "Le monisme", "Le gnosticisme"], "", "C'est la vision la plus répandue dans l'histoire de l'Église.", 0], ["homme", 2, "Quelle vision distingue trois parties : le corps, l'âme et l'esprit ?", "La trichotomie", ["La dichotomie", "Le dualisme", "Le monisme"], "1 Thessaloniciens 5:23", "Elle s'appuie notamment sur ce verset ; d'autres y voient simplement une manière de parler de toute la personne.", 0], ["homme", 3, "Que désigne le « péché originel » ?", "L'état de péché transmis à toute l'humanité depuis la chute", ["Le premier péché de chaque personne", "Un péché qui ne peut pas être pardonné", "Le meurtre d'Abel par Caïn"], "Romains 5:12", "En Occident on parle souvent d'une culpabilité héritée (Augustin) ; les orthodoxes insistent plutôt sur une nature blessée et soumise à la mort.", 0], ["homme", 3, "Que signifie l'expression « Imago Dei » ?", "L'image de Dieu en l'être humain", ["La présence de Dieu au Temple", "Une icône de la Vierge", "Le nom latin de la Bible"], "", "Elle fonde la dignité de chaque personne.", 0], ["homme", 4, "Quel moine du Ve siècle niait que la nature humaine soit marquée par la chute ?", "Pélage", ["Augustin", "Jérôme", "Benoît"], "", "Le pélagianisme, qui dit que l'homme peut faire le bien sans la grâce, a été condamné ; Augustin fut son grand contradicteur.", 0], ["salut", 1, "De quoi parle la sotériologie ?", "Du salut", ["Des anges", "De la fin des temps", "De l'Église"], "", "Du grec sôtêria, « salut ».", 0], ["salut", 2, "Que signifie « grâce » ?", "Une faveur de Dieu qu'on ne mérite pas", ["Une récompense pour les bonnes œuvres", "Une prière avant le repas", "Un don réservé aux prêtres"], "Éphésiens 2:8", "Toutes les grandes traditions affirment que le salut vient de la grâce ; elles diffèrent sur la manière dont on la reçoit.", 0], ["salut", 2, "Que veut dire « justification » ?", "Être déclaré juste devant Dieu", ["Devenir prêtre", "Prouver qu'on a raison", "Être baptisé une seconde fois"], "Romains 5:1", "Les protestants y voient surtout une déclaration reçue par la foi ; les catholiques y incluent aussi la transformation intérieure.", 0], ["salut", 3, "Que désigne la « sanctification » ?", "Grandir en sainteté dans la vie avec Dieu", ["La canonisation d'un saint", "La bénédiction d'une église", "Le pardon des péchés à la confession"], "", "On la distingue souvent de la justification : elle concerne toute la vie du croyant.", 0], ["salut", 3, "Sur quoi le calvinisme et l'arminianisme s'opposent-ils surtout ?", "La part de Dieu et de l'homme dans le salut", ["La date de Pâques", "Le nombre de livres de la Bible", "Le baptême des enfants"], "", "Le calvinisme insiste sur l'élection souveraine de Dieu ; l'arminianisme, sur la liberté humaine d'accepter ou de refuser la grâce.", 0], ["salut", 4, "Comment l'Église orthodoxe appelle-t-elle le salut compris comme participation à la vie divine ?", "La théosis (divinisation)", ["La kénose", "L'apocatastase", "La parousie"], "2 Pierre 1:4", "La kénose désigne l'abaissement du Christ ; l'apocatastase, la restauration finale de toutes choses.", 0], ["eglise", 1, "Que signifie le mot grec « ekklêsia », traduit par Église ?", "Assemblée", ["Bâtiment", "Prière", "Sacrifice"], "", "Avant d'être un bâtiment, l'Église est le peuple rassemblé.", 0], ["eglise", 2, "Quels sont les deux sacrements (ou ordonnances) que presque toutes les Églises reconnaissent ?", "Le baptême et la cène", ["Le mariage et la confirmation", "L'onction et la confession", "L'ordination et le mariage"], "", "Catholiques et orthodoxes reconnaissent sept sacrements ; la plupart des protestants en retiennent deux.", 0], ["eglise", 2, "Le pédobaptisme, c'est…", "Le baptême des petits enfants", ["Le baptême réservé aux adultes", "Le baptême par immersion", "Un second baptême"], "", "Pratiqué par les orthodoxes, les catholiques, les luthériens, les réformés et les anglicans. Les baptistes et la plupart des évangéliques baptisent ceux qui confessent eux-mêmes leur foi.", 0], ["eglise", 3, "Dans le congrégationalisme, qui dirige l'Église ?", "Chaque Église locale, par ses membres", ["Les évêques", "Des conseils régionaux d'anciens", "Le pape"], "", "Les trois grands modèles : épiscopal (évêques), presbytérien (conseils d'anciens) et congrégationaliste.", 0], ["eglise", 3, "Que veut dire « catholique » dans le Credo ?", "Universelle", ["Romaine", "Ancienne", "Sainte"], "", "Les protestants qui récitent le symbole des apôtres confessent eux aussi l'Église « catholique », au sens d'universelle.", 0], ["eglise", 4, "Quelles Églises se séparent lors du schisme de 1054 ?", "Rome et Constantinople", ["Rome et Wittenberg", "Canterbury et Rome", "Antioche et Alexandrie"], "", "On l'appelle le Grand Schisme d'Orient, entre l'Église latine et l'Église grecque.", 0], ["fin", 1, "De quoi parle l'eschatologie ?", "Des fins dernières", ["Des débuts du monde", "Des sacrements", "Des anges"], "", "Du grec eschatos, « dernier » : le retour du Christ, la résurrection, le jugement et la nouvelle création.", 0], ["fin", 2, "Que désigne la « parousie » ?", "Le retour du Christ", ["La descente de l'Esprit", "La fin de l'exil", "La conversion de Paul"], "Actes 1:11", "Toutes les grandes Églises confessent ce retour ; elles diffèrent sur la manière de lire les événements qui l'entourent.", 0], ["fin", 2, "Le « millénium » d'Apocalypse 20 désigne un règne de combien d'années ?", "Mille", ["Cent", "Sept", "Quarante"], "Apocalypse 20:4", "Ce règne est lu littéralement ou symboliquement, d'où les trois grandes positions.", 0], ["fin", 3, "Quelle position voit le millénium comme symbolique : le règne du Christ maintenant, entre ses deux venues ?", "L'amillénarisme", ["Le prémillénarisme", "Le postmillénarisme", "Le dispensationalisme"], "", "Une position courante chez les catholiques, les orthodoxes et beaucoup de protestants historiques.", 0], ["fin", 3, "Selon le prémillénarisme, quand le Christ revient-il ?", "Avant le règne de mille ans", ["Après le règne de mille ans", "Il n'y a pas de règne de mille ans", "Au moment de la Pentecôte"], "", "Très répandu chez les évangéliques ; le dispensationalisme en est une forme.", 0], ["fin", 4, "Selon le postmillénarisme, quand le Christ revient-il ?", "Après une longue période où l'Évangile transforme le monde", ["Avant le règne de mille ans", "Juste après l'enlèvement", "En l'an 1000"], "", "Une position plus fréquente aux XVIIIe et XIXe siècles, chez certains réformés notamment.", 0], ["fin", 4, "Qu'appelle-t-on « l'enlèvement », surtout dans le dispensationalisme ?", "Les croyants emmenés à la rencontre du Seigneur", ["La montée d'Élie au ciel", "L'ascension de Jésus", "La fuite en Égypte"], "1 Thessaloniciens 4:17", "Les dispensationalistes le placent souvent avant une période de tribulation ; d'autres le lisent comme un aspect du retour du Christ.", 0], ["dieu", 3, "Que désigne la « simplicité divine » en théologie classique ?", "Dieu n'est pas composé de parties : ses attributs sont son être même", ["Dieu se révèle d'abord aux humbles", "L'amour est le seul vrai attribut de Dieu", "Dieu ne peut être décrit par aucun mot"], "", "Défendue par Augustin, Thomas d'Aquin et les confessions de la Réforme ; certains théologiens modernes la contestent ou la réinterprètent.", 1], ["dieu", 3, "Le Filioque, ajouté au Credo en Occident, affirme que l'Esprit procède…", "Du Père et du Fils", ["Du Père seul", "Du Fils seul", "Du Père par l'Église"], "Jean 15:26", "Les orthodoxes le refusent : l'Esprit procède du Père seul (certains acceptent « par le Fils »). C'est l'un des points de la rupture de 1054.", 1], ["dieu", 4, "Que distingue-t-on entre Trinité « économique » et Trinité « immanente » ?", "Dieu tel qu'il agit dans l'histoire, et Dieu tel qu'il est en lui-même", ["Le Père qui crée, et le Fils qui sauve", "La Trinité des Pères grecs, et celle des Pères latins", "La Trinité avant et après l'incarnation"], "", "Karl Rahner a résumé un débat du XXe siècle : « la Trinité économique est la Trinité immanente, et réciproquement ». D'autres jugent la formule trop forte.", 1], ["dieu", 4, "Que soutient le « théisme ouvert » ?", "Dieu ne connaît pas à l'avance les choix libres futurs", ["Dieu se révèle dans toutes les religions", "Dieu n'intervient jamais dans le monde", "Le monde fait partie de Dieu"], "", "Défendu par Clark Pinnock ou Gregory Boyd, il est rejeté par la plupart des traditions, qui affirment la prescience divine.", 1], ["dieu", 4, "Que soutient le molinisme ?", "Dieu sait ce que chacun ferait librement dans toute situation possible", ["Dieu détermine chaque choix humain", "Dieu apprend l'avenir au fur et à mesure", "La liberté humaine est une illusion"], "", "Du jésuite Luis de Molina (XVIe siècle) : cette « science moyenne » veut concilier souveraineté divine et liberté. Thomistes et calvinistes la critiquent ; William Lane Craig la défend aujourd'hui.", 1], ["dieu", 3, "Que désigne l'« impassibilité » divine ?", "Dieu n'est pas affecté ni changé par les créatures comme nous le sommes", ["Dieu ne ressent pas d'amour", "Dieu ne peut pas agir dans l'histoire", "Dieu ne voit pas le mal"], "", "C'est la doctrine classique. Au XXe siècle, Jürgen Moltmann et d'autres ont défendu l'idée d'un Dieu qui souffre ; le débat reste vif.", 1], ["christ", 3, "Que désigne l'union « hypostatique » ?", "L'union des natures divine et humaine dans l'unique personne du Fils", ["L'union du Père et du Fils dans l'Esprit", "L'union du Christ et de l'Église", "L'union du croyant avec le Christ"], "", "Hypostasis signifie « personne » en grec : une seule personne, deux natures. C'est la formule de Chalcédoine (451).", 1], ["christ", 3, "Quelle doctrine, attribuée à Nestorius, semblait séparer le Christ en deux personnes ?", "Le nestorianisme", ["L'apollinarisme", "L'ébionisme", "L'adoptianisme"], "", "Le concile d'Éphèse (431) l'a rejetée et a confirmé le titre de Theotokos (« Mère de Dieu ») pour Marie. L'Église assyrienne d'Orient conteste toutefois l'étiquette.", 1], ["christ", 4, "Le monothélisme, condamné en 681, affirmait que le Christ avait…", "Une seule volonté", ["Une seule nature", "Un corps seulement apparent", "Une âme sans esprit humain"], "", "Le concile de Constantinople III affirme deux volontés, divine et humaine, la volonté humaine se soumettant librement à la divine. Maxime le Confesseur fut le grand défenseur de cette position.", 1], ["christ", 3, "Que désigne la « kénose » en Philippiens 2 ?", "Le Fils qui se dépouille en devenant homme", ["L'élévation du Christ dans la gloire", "La descente du Christ aux enfers", "Le partage de la nature divine avec les croyants"], "Philippiens 2:7", "Le débat porte sur son sens : le Fils a-t-il renoncé à certains attributs divins (le kénotisme du XIXe siècle) ou seulement à leur usage et à sa gloire visible ?", 1], ["christ", 4, "Que désigne l'« extra calvinisticum » ?", "Le Fils incarné reste aussi présent au-delà de son corps humain", ["Le Christ ne meurt que pour les élus", "Une page ajoutée par Calvin au Credo", "La présence du Christ hors des sacrements"], "", "Une thèse réformée contestée par les luthériens, liée à leur désaccord sur la présence du Christ dans la cène.", 1], ["christ", 4, "L'apollinarisme, rejeté en 381, affirmait que dans le Christ…", "Le Logos divin prend la place de l'esprit humain", ["Il y a deux personnes", "Le corps n'est qu'une apparence", "Le Fils est une créature"], "", "Grégoire de Nazianze y répondit : « ce qui n'est pas assumé n'est pas guéri ». Le Christ doit être pleinement homme pour sauver tout l'homme.", 1], ["ecriture", 3, "Que désigne l'inspiration « plénière et verbale » ?", "Tout le texte original, jusqu'aux mots, est inspiré", ["Seules les paroles de Jésus sont inspirées", "Les idées sont inspirées, pas les mots", "La traduction de chaque Église est inspirée"], "", "Une position surtout évangélique. D'autres parlent d'une inspiration des auteurs ou du message, sans l'étendre au détail des mots.", 1], ["ecriture", 3, "Selon l'« hypothèse documentaire », le Pentateuque serait formé…", "De plusieurs sources réunies (J, E, D, P)", ["D'un texte unique écrit par Moïse", "De traductions grecques", "De lettres de prophètes"], "", "Proposée par Julius Wellhausen au XIXe siècle, très révisée par la recherche depuis ; les lectures traditionnelles maintiennent un rôle central de Moïse.", 1], ["ecriture", 3, "Que désigne la « question synoptique » ?", "Les liens littéraires entre Matthieu, Marc et Luc", ["La date de l'Apocalypse", "L'auteur de l'épître aux Hébreux", "L'ordre des livres de l'Ancien Testament"], "", "L'hypothèse la plus répandue est celle des « deux sources » : Marc et un recueil de paroles appelé Q. D'autres proposent que Matthieu soit premier, ou que Luc ait utilisé Matthieu.", 1], ["ecriture", 4, "Que soutient la « clarté » (perspicuité) de l'Écriture, chère aux réformateurs ?", "Ce qui est nécessaire au salut est assez clair pour tout lecteur", ["Chaque verset n'a qu'un seul sens évident", "Seuls les savants comprennent la Bible", "La Bible n'a pas besoin d'être traduite"], "", "Les réformateurs l'opposaient à l'idée qu'il faut le magistère pour comprendre l'Écriture ; ils n'affirmaient pas que tout y est simple.", 1], ["ecriture", 4, "Selon le concile de Trente (1546), la révélation se transmet…", "Par l'Écriture et les traditions non écrites", ["Par l'Écriture seule", "Par le pape seul", "Par l'expérience intérieure de chaque croyant"], "", "Vatican II (Dei Verbum, 1965) insiste sur l'unité de l'Écriture et de la Tradition, qui jaillissent d'une même source.", 1], ["ecriture", 3, "Que propose la méthode « historico-critique » ?", "Étudier les textes dans leur contexte d'origine : sources, auteurs, rédaction", ["Lire la Bible comme un seul récit littéral", "Chercher des codes cachés dans le texte", "Rejeter les miracles par principe"], "", "Elle est largement utilisée, y compris par l'Église catholique ; ses présupposés font débat, surtout chez les évangéliques.", 1], ["homme", 3, "Que soutient le « traducianisme » ?", "L'âme est transmise par les parents", ["Chaque âme est créée directement par Dieu", "L'âme existe avant la naissance", "L'âme n'existe pas"], "", "On l'oppose au « créationnisme » de l'âme, majoritaire chez les catholiques. Tertullien et beaucoup de luthériens penchent pour le traducianisme.", 1], ["homme", 3, "Le semi-pélagianisme, condamné au concile d'Orange (529), affirmait que…", "Le premier pas vers Dieu vient de l'homme, la grâce aide ensuite", ["L'homme peut se sauver sans grâce", "La grâce force la volonté", "Le péché originel n'existe pas"], "", "Orange affirme que même le début de la foi est un don de la grâce.", 1], ["homme", 4, "Dans le calvinisme, que veut dire « dépravation totale » ?", "Le péché touche toutes les facultés, et l'homme ne peut se tourner vers Dieu sans la grâce", ["L'homme est aussi mauvais qu'il peut l'être", "L'homme ne peut faire aucun bien humain", "Le corps est mauvais par nature"], "", "On la comprend souvent mal : elle parle de l'étendue du péché, pas de son intensité maximale. Les arminiens l'acceptent largement, avec une « grâce prévenante ».", 1], ["homme", 4, "Contre qui Luther écrit-il « Du serf arbitre » (1525) ?", "Érasme", ["Calvin", "Zwingli", "Thomas More"], "", "Érasme défendait le libre arbitre ; Luther répond que la volonté est captive du péché sans la grâce.", 1], ["homme", 4, "Que soutient le « monisme » sur la personne humaine ?", "L'humain est une unité, sans âme qui subsiste séparée du corps", ["Seule l'âme compte devant Dieu", "Corps, âme et esprit sont trois réalités", "Tout ce qui existe est Dieu"], "", "Défendu par certains théologiens contemporains, il pose la question de ce que deviennent les morts avant la résurrection.", 1], ["homme", 3, "Comment Irénée et la tradition orthodoxe distinguent-ils souvent « image » et « ressemblance » ?", "L'image est donnée, la ressemblance est à acquérir", ["Ce sont deux mots pour la même chose", "L'image est le corps, la ressemblance est l'âme", "L'image est perdue à la chute, la ressemblance demeure"], "Genèse 1:26", "Beaucoup de réformateurs voyaient plutôt dans les deux mots un parallélisme hébreu.", 1], ["salut", 3, "Les « cinq points » du calvinisme ont été formulés au synode de…", "Dordrecht", ["Trente", "Westminster", "Augsbourg"], "", "En 1618-1619, en réponse aux Remonstrants, disciples d'Arminius. L'acronyme anglais TULIP est bien plus tardif.", 1], ["salut", 4, "Que soutient l'« expiation limitée » ?", "Le Christ est mort pour sauver effectivement les élus", ["Le Christ n'a expié que certains péchés", "L'expiation a une durée limitée", "Le pardon dépend du nombre de bonnes œuvres"], "", "On l'appelle aussi rédemption particulière. Arminiens, luthériens, catholiques, orthodoxes et amyraldiens soutiennent une expiation universelle dans sa portée.", 1], ["salut", 3, "Quelle lecture de la croix insiste sur la victoire du Christ sur le péché, la mort et le diable ?", "Christus Victor", ["La satisfaction", "La substitution pénale", "L'influence morale"], "", "Le nom vient de Gustaf Aulén (1931), qui la retrouvait chez les Pères. Beaucoup combinent aujourd'hui plusieurs lectures.", 1], ["salut", 3, "Quelle théorie de la croix est associée à Anselme de Cantorbéry ?", "La satisfaction : rendre à Dieu l'honneur qui lui est dû", ["La substitution pénale", "L'influence morale", "La rançon payée au diable"], "", "Exposée dans « Pourquoi Dieu s'est fait homme » (vers 1098). La substitution pénale vient surtout des réformateurs ; l'influence morale est associée à Abélard.", 1], ["salut", 4, "La « Nouvelle perspective sur Paul » relit la justification en lien avec…", "L'appartenance au peuple de l'alliance, Juifs et païens ensemble", ["Le mérite des bonnes œuvres", "La pratique des sacrements", "L'expérience mystique"], "", "Avec E. P. Sanders, James Dunn et N. T. Wright. Des théologiens réformés y voient une remise en cause de l'imputation de la justice du Christ.", 1], ["salut", 4, "Que soutient la « persévérance des saints » ?", "Les vrais croyants ne perdront pas définitivement le salut", ["Les saints du ciel prient pour nous", "Il faut persévérer pour obtenir la grâce", "Seuls les martyrs sont sûrs d'être sauvés"], "", "Les calvinistes l'affirment. Arminiens, catholiques et orthodoxes pensent qu'on peut s'éloigner de la grâce.", 1], ["salut", 3, "En 1999, luthériens et catholiques signent une déclaration commune sur…", "La justification", ["L'eucharistie", "Le pape", "Marie"], "", "Elle reconnaît un consensus sur les vérités fondamentales, tout en notant des accents différents. Des luthériens et des réformés l'ont critiquée.", 1], ["esprit", 3, "Que soutient le « cessationnisme » ?", "Les dons miraculeux comme les langues ou la prophétie ont cessé avec les apôtres", ["Le Saint-Esprit n'agit plus aujourd'hui", "Les sacrements ont cessé avec les apôtres", "Les miracles sont interdits aux croyants"], "", "Le « continuationnisme », celui des pentecôtistes et des charismatiques, affirme que tous ces dons sont encore donnés.", 1], ["esprit", 3, "Dans le pentecôtisme classique, le « baptême dans l'Esprit » est…", "Une expérience après la conversion, souvent marquée par le parler en langues", ["Le baptême d'eau des adultes", "La confirmation par l'évêque", "Un autre nom de la nouvelle naissance"], "", "Beaucoup d'autres traditions identifient ce baptême à la conversion ou au baptême d'eau.", 1], ["esprit", 4, "Que niaient les « pneumatomaques », combattus par Basile de Césarée ?", "La pleine divinité du Saint-Esprit", ["La divinité du Fils", "L'humanité du Christ", "La résurrection des corps"], "", "Le concile de Constantinople (381) répond en confessant l'Esprit « qui est adoré et glorifié avec le Père et le Fils ».", 1], ["esprit", 3, "Quel nom Jésus donne-t-il à l'Esprit en Jean 14 ?", "Le Paraclet (Consolateur)", ["Le Logos", "L'Emmanuel", "Le Shekinah"], "Jean 14:16", "Paraklêtos : celui qu'on appelle à ses côtés, un défenseur ou consolateur.", 1], ["esprit", 4, "Que désigne chez Calvin le « témoignage intérieur du Saint-Esprit » ?", "L'Esprit qui convainc le croyant que l'Écriture est Parole de Dieu", ["Les visions personnelles", "La voix de la conscience naturelle", "L'enseignement de l'Église"], "", "Pour Calvin, l'autorité de l'Écriture n'est pas d'abord établie par des preuves ou par l'Église, mais scellée par l'Esprit.", 1], ["esprit", 4, "Que distingue la tradition orthodoxe avec Grégoire Palamas (XIVe siècle) ?", "L'essence de Dieu, inaccessible, et ses énergies, auxquelles on participe", ["L'Esprit et l'Église", "Le Père et la divinité", "La grâce et la nature"], "", "Cette distinction fonde la théosis orthodoxe ; la théologie occidentale l'a souvent jugée difficile à concilier avec la simplicité divine.", 1], ["eglise", 3, "Que désigne la « transsubstantiation » ?", "Le pain et le vin deviennent le corps et le sang du Christ dans leur substance", ["Le pain et le vin restent de simples signes", "Le Christ est présent « avec » le pain", "Le croyant est transformé en recevant la cène"], "", "C'est la doctrine catholique (Latran IV, 1215 ; Trente). Les orthodoxes affirment aussi une présence réelle sans s'attacher à ce vocabulaire.", 1], ["eglise", 3, "Quelle position sur la cène est associée à Zwingli ?", "Le mémorial : la cène rappelle le sacrifice du Christ", ["La présence réelle « dans, avec et sous » le pain", "La transsubstantiation", "Une présence spirituelle reçue par la foi"], "", "Luther défend l'union sacramentelle ; Calvin, une présence réelle mais spirituelle. Le colloque de Marbourg (1529) n'a pas réglé le désaccord.", 1], ["eglise", 4, "Que signifie « ex opere operato » ?", "Le sacrement agit par le rite accompli, et non par la sainteté du ministre", ["Le sacrement n'agit que si le croyant a la foi", "Le sacrement est un simple symbole", "Seul le pape peut célébrer"], "", "C'est une formule catholique. Les protestants insistent plutôt sur la foi qui reçoit la promesse attachée au sacrement.", 1], ["eglise", 3, "Le donatisme (IVe siècle) affirmait que…", "Un sacrement donné par un ministre indigne n'est pas valide", ["Seuls les adultes peuvent être baptisés", "Les évêques sont inutiles", "L'Église doit obéir à l'empereur"], "", "Augustin s'y est opposé : c'est le Christ qui agit dans le sacrement.", 1], ["eglise", 4, "Que désigne la « succession apostolique » au sens historique ?", "La transmission du ministère des apôtres par l'ordination des évêques", ["La liste des papes uniquement", "Le fait de lire les épîtres dans l'ordre", "La fidélité à l'enseignement des apôtres seulement"], "", "Les catholiques, les orthodoxes et les anglicans y tiennent. Beaucoup de protestants la comprennent d'abord comme la fidélité à l'enseignement apostolique.", 1], ["eglise", 4, "Que distingue-t-on entre Église « visible » et Église « invisible » ?", "L'Église telle qu'on la voit, et l'ensemble des vrais croyants connus de Dieu", ["L'Église sur terre, et les anges", "Les clercs, et les laïcs", "L'Église d'Occident, et celle d'Orient"], "", "La distinction vient d'Augustin et a été reprise par les réformateurs ; catholiques et orthodoxes insistent sur l'unité visible de l'Église.", 1], ["fin", 3, "Que soutient le « prétérisme » ?", "Une grande partie des prophéties de la fin s'est accomplie au Ier siècle", ["Toutes les prophéties restent futures", "La fin du monde a eu lieu en l'an 1000", "Les prophéties ne parlent que de la vie intérieure"], "", "Surtout autour de la chute de Jérusalem en 70. Le prétérisme « partiel » attend toujours le retour du Christ ; le prétérisme « complet » est rejeté par presque toutes les Églises.", 1], ["fin", 3, "Que désigne l'« état intermédiaire » ?", "La condition des morts entre la mort et la résurrection", ["Le temps entre les deux Testaments", "Le purgatoire seulement", "Le règne de mille ans"], "", "Positions : présence consciente auprès du Christ, purification (le purgatoire catholique), ou « sommeil de l'âme ».", 1], ["fin", 4, "Que soutient l'« annihilationnisme » (ou immortalité conditionnelle) ?", "Ceux qui sont perdus cessent d'exister au lieu de souffrir sans fin", ["Tous seront finalement sauvés", "L'âme est réincarnée", "Il n'y a pas de jugement"], "", "Une position minoritaire, à laquelle John Stott s'était dit ouvert ; la position traditionnelle est celle d'un châtiment éternel conscient.", 1], ["fin", 4, "Que désigne l'« apocatastase », associée à Origène ?", "La restauration finale de toutes choses, jusqu'au salut de tous", ["L'enlèvement des croyants", "La reconstruction du Temple", "La résurrection du Christ"], "", "Une forme a été condamnée au concile de Constantinople II (553). L'universalisme chrétien reste débattu aujourd'hui.", 1], ["fin", 3, "En eschatologie, que veut dire « déjà et pas encore » ?", "Le Royaume est inauguré en Christ, mais pas encore pleinement accompli", ["La fin est déjà passée", "Rien de la fin n'a encore commencé", "Le Christ est revenu en secret"], "", "On parle d'« eschatologie inaugurée », avec Oscar Cullmann ou George Ladd. Beaucoup de traditions l'admettent largement.", 1], ["fin", 3, "Le prétribulationnisme place l'enlèvement…", "Avant la grande tribulation", ["Au milieu de la tribulation", "Après la tribulation", "Au moment de la Pentecôte"], "1 Thessaloniciens 4:17", "Il existe aussi des positions mi- et post-tribulationnistes. Beaucoup de théologiens ne voient pas d'enlèvement distinct du retour du Christ.", 1], ["fin", 4, "Que désigne le purgatoire dans la doctrine catholique ?", "Une purification après la mort de ceux qui meurent dans la grâce de Dieu", ["Un lieu de seconde chance pour les incroyants", "Un autre nom de l'enfer", "Le temps de la tribulation"], "", "Les protestants le rejettent. Les orthodoxes prient pour les défunts sans reprendre la notion latine.", 1]].map(([dc,d,q,a,w,ref,x,lv],qi)=>({li:-1,qi,dc,d,q,a,w,ref,x,lv,b:'',p:[],th:[]}));
+Object.assign(VS,{"Matthieu 28:19": "Allez, faites de toutes les nations des disciples, les baptisant au nom du Père, du Fils et du Saint-Esprit,", "Psaumes 139:4": "Car la parole n'est pas sur ma langue, Que déjà, ô Eternel! tu la connais entièrement.", "Malachie 3:6": "Car je suis l'Eternel, je ne change pas; Et vous, enfants de Jacob, vous n'avez pas été consumés.", "Jean 1:14": "Et la parole a été faite chair, et elle a habité parmi nous, pleine de grâce et de vérité; et nous avons contemplé sa gloire, une gloire comme la gloire du Fils unique venu du Père.", "1 Jean 4:2": "Reconnaissez à ceci l'Esprit de Dieu: tout esprit qui confesse Jésus-Christ venu en chair est de Dieu;", "2 Timothée 3:16": "Toute Ecriture est inspirée de Dieu, et utile pour enseigner, pour convaincre, pour corriger, pour instruire dans la justice,", "Genèse 1:27": "Dieu créa l'homme à son image, il le créa à l'image de Dieu, il créa l'homme et la femme.", "1 Thessaloniciens 5:23": "Que le Dieu de paix vous sanctifie lui-même tout entiers, et que tout votre être, l'esprit, l'âme et le corps, soit conservé irrépréhensible, lors de l'avènement de notre Seigneur Jésus-Christ!", "Romains 5:12": "C'est pourquoi, comme par un seul homme le péché est entré dans le monde, et par le péché la mort, et qu'ainsi la mort s'est étendue sur tous les hommes, parce que tous ont péché,...", "Éphésiens 2:8": "Car c'est par la grâce que vous êtes sauvés, par le moyen de la foi. Et cela ne vient pas de vous, c'est le don de Dieu.", "Romains 5:1": "Etant donc justifiés par la foi, nous avons la paix avec Dieu par notre Seigneur Jésus-Christ,", "2 Pierre 1:4": "lesquelles nous assurent de sa part les plus grandes et les plus précieuses promesses, afin que par elles vous deveniez participants de la nature divine, en fuyant la corruption qui existe dans le monde par la convoitise,", "Actes 1:11": "et dirent: Hommes Galiléens, pourquoi vous arrêtez-vous à regarder au ciel? Ce Jésus, qui a été enlevé au ciel du milieu de vous, viendra de la même manière que vous l'avez vu allant au ciel.", "Apocalypse 20:4": "Et je vis des trônes; et à ceux qui s'y assirent fut donné le pouvoir de juger. Et je vis les âmes de ceux qui avaient été décapités à cause du témoignage de Jésus et à cause de la parole de Dieu, et de ceux qui n'avaient pas adoré la bête ni son image, et qui n'avaient pas reçu la marque sur leur front et sur leur main. Ils revinrent à la vie, et ils régnèrent avec Christ pendant mille ans.", "1 Thessaloniciens 4:17": "Ensuite, nous les vivants, qui serons restés, nous serons tous ensemble enlevés avec eux sur des nuées, à la rencontre du Seigneur dans les airs, et ainsi nous serons toujours avec le Seigneur."},{"Jean 15:26": "Quand sera venu le consolateur, que je vous enverrai de la part du Père, l'Esprit de vérité, qui vient du Père, il rendra témoignage de moi;", "Philippiens 2:7": "mais s'est dépouillé lui-même, en prenant une forme de serviteur, en devenant semblable aux hommes;", "Genèse 1:26": "Puis Dieu dit: Faisons l'homme à notre image, selon notre ressemblance, et qu'il domine sur les poissons de la mer, sur les oiseaux du ciel, sur le bétail, sur toute la terre, et sur tous les reptiles qui rampent sur la terre.", "Jean 14:16": "Et moi, je prierai le Père, et il vous donnera un autre consolateur, afin qu'il demeure éternellement avec vous,", "1 Thessaloniciens 4:17": "Ensuite, nous les vivants, qui serons restés, nous serons tous ensemble enlevés avec eux sur des nuées, à la rencontre du Seigneur dans les airs, et ainsi nous serons toujours avec le Seigneur."});
+const GL=[["Eschatologie", "Partie de la théologie qui parle des « fins dernières » : retour du Christ, résurrection, jugement, nouvelle création.", ["eschatologie", "eschatologique"]], ["Sotériologie", "Partie de la théologie qui parle du salut : comment Dieu sauve et ce que cela change.", ["sotériologie"]], ["Christologie", "Partie de la théologie qui parle de la personne du Christ : qui il est, vrai Dieu et vrai homme.", ["christologie"]], ["Pneumatologie", "Partie de la théologie qui parle du Saint-Esprit.", ["pneumatologie"]], ["Ecclésiologie", "Partie de la théologie qui parle de l'Église : sa nature, ses ministères, ses sacrements.", ["ecclésiologie"]], ["Trinité", "Un seul Dieu en trois personnes : le Père, le Fils et le Saint-Esprit.", ["Trinité"]], ["Incarnation", "Le Fils de Dieu qui devient homme en Jésus (du latin caro, « chair »).", ["incarnation"]], ["Kénose", "Du grec « vider » : le Fils qui se dépouille en devenant homme (Philippiens 2:7).", ["kénose"]], ["Union hypostatique", "L'union, dans l'unique personne du Fils, de la nature divine et de la nature humaine.", ["hypostatique"]], ["Filioque", "Mot latin, « et du Fils », ajouté au Credo en Occident : l'Esprit procède du Père et du Fils.", ["Filioque"]], ["Modalisme", "Erreur ancienne : Père, Fils et Esprit seraient seulement trois manières pour un seul Dieu de se montrer.", ["modalisme"]], ["Arianisme", "Doctrine d'Arius (IVe siècle) : le Fils serait la première créature du Père. Rejetée à Nicée.", ["arianisme"]], ["Docétisme", "Idée ancienne que le Christ n'avait qu'une apparence de corps humain.", ["docétisme"]], ["Nestorianisme", "Doctrine attribuée à Nestorius, accusée de séparer le Christ en deux personnes. Rejetée à Éphèse (431).", ["nestorianisme"]], ["Monothélisme", "Idée que le Christ n'avait qu'une seule volonté. Rejetée en 681.", ["monothélisme"]], ["Apollinarisme", "Idée que le Logos divin remplaçait l'esprit humain du Christ. Rejetée en 381.", ["apollinarisme"]], ["Déisme", "Idée que Dieu a créé le monde puis ne s'en occupe plus.", ["déisme"]], ["Panthéisme", "Idée que tout est Dieu, que Dieu et le monde ne font qu'un.", ["panthéisme"]], ["Omniscient", "Qui sait tout.", ["omniscient"]], ["Immuabilité", "Le fait que Dieu ne change pas dans son être ni dans ses promesses.", ["immuabilité"]], ["Impassibilité", "Le fait que Dieu n'est pas affecté ni changé par les créatures comme nous le sommes.", ["impassibilité"]], ["Transcendance", "Le fait que Dieu dépasse le monde et en est distinct.", ["transcendance"]], ["Aséité", "Le fait que Dieu existe par lui-même, sans dépendre de rien.", ["aséité"]], ["Simplicité divine", "Dieu n'est pas composé de parties : ses attributs ne sont pas des morceaux de lui, mais son être même.", ["simplicité divine"]], ["Molinisme", "Pensée de Luis de Molina : Dieu sait ce que chacun ferait librement dans toute situation possible (« science moyenne »).", ["molinisme"]], ["Théisme ouvert", "Idée que Dieu ne connaît pas à l'avance les choix libres futurs.", ["théisme ouvert"]], ["Trinité économique", "Dieu tel qu'il se révèle et agit dans l'histoire du salut (l'« économie »).", ["économique"]], ["Trinité immanente", "Dieu tel qu'il est en lui-même, de toute éternité.", ["immanente"]], ["Concile", "Grande assemblée d'évêques qui tranche des questions de foi, comme Nicée (325) ou Chalcédoine (451).", ["concile"]], ["Credo", "Résumé officiel de la foi, comme le symbole des apôtres ou celui de Nicée.", ["Credo"]], ["Theotokos", "Mot grec, « celle qui enfante Dieu » : titre donné à Marie au concile d'Éphèse.", ["Theotokos"]], ["Logos", "Mot grec, « Parole » : le Fils de Dieu en Jean 1.", ["Logos"]], ["Canon", "La liste des livres reconnus comme Écriture sainte (du grec kanôn, « règle »).", ["canon"]], ["Inspiration", "Le fait que Dieu est l'auteur de l'Écriture à travers des auteurs humains.", ["inspiration"]], ["Inerrance", "L'idée que l'Écriture est sans erreur dans ce qu'elle affirme.", ["inerrance"]], ["Deutérocanoniques", "Livres de l'Ancien Testament reçus par les catholiques et les orthodoxes, mais pas par les protestants (Tobie, Judith, Maccabées…).", ["deutérocanoniques"]], ["Sola Scriptura", "« L'Écriture seule » : principe de la Réforme, l'Écriture est l'autorité suprême.", ["Sola Scriptura"]], ["Historico-critique", "Méthode qui étudie les textes bibliques dans leur contexte d'origine : sources, auteurs, rédaction.", ["historico-critique"]], ["Synoptiques", "Les évangiles de Matthieu, Marc et Luc, qui se ressemblent et se lisent « d'un même regard ».", ["synoptique"]], ["Perspicuité", "La clarté de l'Écriture sur ce qui est nécessaire au salut.", ["perspicuité"]], ["Pentateuque", "Les cinq premiers livres de la Bible, de la Genèse au Deutéronome.", ["Pentateuque"]], ["Imago Dei", "Latin pour « image de Dieu » : l'être humain créé à l'image de Dieu.", ["Imago Dei"]], ["Dichotomie", "Vision de l'être humain en deux parties : le corps et l'âme.", ["dichotomie"]], ["Trichotomie", "Vision de l'être humain en trois parties : le corps, l'âme et l'esprit.", ["trichotomie"]], ["Monisme", "Vision de l'être humain comme une unité, sans âme qui subsiste séparée du corps.", ["monisme"]], ["Traducianisme", "Idée que l'âme est transmise par les parents (à l'inverse, le créationnisme de l'âme dit que Dieu crée chaque âme).", ["traducianisme"]], ["Péché originel", "L'état de péché qui touche toute l'humanité depuis la chute d'Adam.", ["péché originel"]], ["Pélagianisme", "Doctrine de Pélage : l'homme peut faire le bien sans la grâce, la nature humaine n'est pas blessée par la chute.", ["pélagianisme"]], ["Semi-pélagianisme", "Idée que le premier pas vers Dieu vient de l'homme, la grâce aidant ensuite. Rejetée à Orange (529).", ["semi-pélagianisme"]], ["Dépravation totale", "Doctrine calviniste : le péché touche toutes les facultés humaines, et l'homme ne peut se tourner vers Dieu sans la grâce.", ["dépravation totale"]], ["Grâce", "Faveur de Dieu qu'on ne mérite pas.", ["grâce"]], ["Justification", "Le fait d'être déclaré (ou rendu) juste devant Dieu.", ["justification"]], ["Sanctification", "Le fait de grandir en sainteté dans la vie avec Dieu.", ["sanctification"]], ["Expiation", "L'œuvre de la croix qui ôte le péché et réconcilie avec Dieu.", ["expiation"]], ["Théosis", "Mot grec pour « divinisation » : dans la tradition orthodoxe, le salut comme participation à la vie de Dieu.", ["théosis"]], ["Calvinisme", "Courant issu de Jean Calvin, qui insiste sur la souveraineté de Dieu dans le salut.", ["calvinisme", "calvinistes"]], ["Arminianisme", "Courant issu de Jacob Arminius, qui insiste sur la liberté humaine d'accepter ou de refuser la grâce.", ["arminianisme", "arminiens"]], ["Christus Victor", "Lecture de la croix comme victoire du Christ sur le péché, la mort et le diable.", ["Christus Victor"]], ["Cessationnisme", "Idée que les dons miraculeux (langues, prophétie) ont cessé avec les apôtres.", ["cessationnisme"]], ["Continuationnisme", "Idée que tous les dons de l'Esprit sont encore donnés aujourd'hui.", ["continuationnisme"]], ["Pentecôtisme", "Mouvement né au début du XXe siècle, qui insiste sur le baptême dans l'Esprit et les dons spirituels.", ["pentecôtisme", "pentecôtistes"]], ["Paraclet", "Nom de l'Esprit en Jean 14 : « celui qu'on appelle à ses côtés », défenseur et consolateur.", ["Paraclet"]], ["Pneumatomaques", "Mot grec, « ceux qui combattent l'Esprit » : au IVe siècle, ils niaient la divinité du Saint-Esprit.", ["pneumatomaques"]], ["Sacrement", "Rite par lequel Dieu donne sa grâce, comme le baptême et la cène (ou eucharistie).", ["sacrement", "sacrements"]], ["Cène", "Le repas du Seigneur, appelé aussi eucharistie ou communion.", ["cène"]], ["Transsubstantiation", "Doctrine catholique : le pain et le vin deviennent le corps et le sang du Christ dans leur substance.", ["transsubstantiation"]], ["Ex opere operato", "Latin, « par l'œuvre accomplie » : le sacrement agit par le rite lui-même.", ["ex opere operato"]], ["Donatisme", "Mouvement du IVe siècle : un sacrement donné par un ministre indigne ne serait pas valide.", ["donatisme"]], ["Succession apostolique", "La transmission du ministère des apôtres par l'ordination des évêques.", ["succession apostolique"]], ["Pédobaptisme", "Le baptême des petits enfants.", ["pédobaptisme"]], ["Congrégationalisme", "Modèle où chaque Église locale se gouverne elle-même.", ["congrégationalisme"]], ["Schisme", "Séparation entre Églises, comme celle de 1054 entre Rome et Constantinople.", ["schisme"]], ["Parousie", "Le retour du Christ à la fin des temps.", ["parousie"]], ["Millénium", "Le règne de mille ans d'Apocalypse 20.", ["millénium"]], ["Amillénarisme", "Lecture du millénium comme symbole du règne actuel du Christ, entre ses deux venues.", ["amillénarisme"]], ["Prémillénarisme", "Idée que le Christ revient avant un règne de mille ans sur la terre.", ["prémillénarisme"]], ["Postmillénarisme", "Idée que le Christ revient après une longue période où l'Évangile transforme le monde.", ["postmillénarisme"]], ["Dispensationalisme", "Lecture de l'histoire en périodes (« dispensations »), qui distingue Israël et l'Église et attend un enlèvement des croyants.", ["dispensationalisme"]], ["Enlèvement", "Pour certains, le moment où les croyants sont emmenés à la rencontre du Seigneur (1 Thessaloniciens 4:17).", ["enlèvement"]], ["Tribulation", "Période de grandes épreuves annoncée avant la fin.", ["tribulation"]], ["Prétérisme", "Lecture qui voit une grande partie des prophéties de la fin déjà accomplies au Ier siècle.", ["prétérisme"]], ["État intermédiaire", "La condition des morts entre la mort et la résurrection.", ["état intermédiaire"]], ["Purgatoire", "Dans la doctrine catholique, une purification après la mort de ceux qui meurent dans la grâce de Dieu.", ["purgatoire"]], ["Annihilationnisme", "Idée que ceux qui sont perdus cessent d'exister au lieu de souffrir sans fin.", ["annihilationnisme"]], ["Apocatastase", "La restauration finale de toutes choses, comprise par certains comme le salut de tous.", ["apocatastase"]], ["Universalisme", "Idée que tous seront finalement sauvés.", ["universalisme"]], ["Réforme", "Mouvement du XVIe siècle (Luther, Calvin…) d'où sont nées les Églises protestantes.", ["Réforme"]]];
+const QLV=()=>S.qlv||0;
+const lvOf=q=>q.lv??(q.d>=3?1:0);
+let GLRX=null;
+const wd=t=>new Set(String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z]+/).filter(w=>w.length>=4));
+function glo(s,avoid){s=esc(s);const aw=avoid?wd(avoid):null;if(!GLRX){const fs=[];GL.forEach((g,i)=>g[2].forEach(f=>fs.push([f,i])));fs.sort((a,b)=>b[0].length-a[0].length);GLRX={re:new RegExp('(^|[^\\p{L}-])('+fs.map(x=>esc(x[0]).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?=$|[^\\p{L}-])','giu'),map:new Map(fs.map(([f,i])=>[esc(f).toLowerCase(),i]))}}
+ const seen=new Set();return s.replace(GLRX.re,(m,pre,w)=>{const i=GLRX.map.get(w.toLowerCase());if(i==null||seen.has(i))return m;if(aw){const dw=wd(GL[i][1]);let k=0;for(const w of aw)if(dw.has(w))k++;if(k>=1&&aw.size<=3||k>=2)return m}seen.add(i);return pre+'<button type="button" class="gl" data-g="'+i+'">'+w+'</button>'})}
+function showGl(i){const g=GL[i],rd=$('#rd');$('#rdIn').innerHTML=`<div class="read" style="margin:0"><small>Définition</small><div class="f" style="font-size:24px;margin-top:4px">${esc(g[0])}</div><p style="margin:8px 0 0;font-size:17px">${esc(g[1])}</p><button class="btn alt" style="width:100%;margin-top:14px" id="rdX">Compris</button></div>`;rd.classList.remove('hide');$('#rdX').onclick=()=>rd.classList.add('hide');$('#rdX').focus()}
+function showLex(){const rd=$('#rd'),L2=[...GL].map((g,i)=>[g,i]).sort((a,b)=>a[0][0].localeCompare(b[0][0],'fr'));$('#rdIn').innerHTML=`<div class="read lex" style="margin:0"><div class="f" style="font-size:24px">Lexique</div><p style="margin:4px 0 8px;color:var(--mut)">Les mots techniques des quiz, expliqués simplement.</p><div class="lexl">${L2.map(([g])=>`<p><b>${esc(g[0])}</b> · ${esc(g[1])}</p>`).join('')}</div><button class="btn alt" style="width:100%;margin-top:14px" id="rdX">Fermer</button></div>`;rd.classList.remove('hide');$('#rdX').onclick=()=>rd.classList.add('hide')}
+document.addEventListener('click',e=>{const b=e.target.closest('.gl');if(b){e.stopPropagation();showGl(+b.dataset.g)}},true);
+const Q=[];
+L.forEach((l,li)=>l.q.forEach((a,qi)=>{const m=a[4].match(/^(.*?)\s+\d/);Q.push({li,qi,d:a[0],q:a[1],a:a[2],w:a[3],ref:a[4],b:m?m[1]:a[4],p:a[5]?a[5].split('|'):[],th:a[6]?a[6].split('|'):[]})}));
+const PLACE=[[0,0],[5,1],[8,2],[13,3],[10,4],[9,5]];
+
+const AV=[['a0','dove',0],['a1','sheep',5],['a2','fish',8],['a3','olive',8],['a4','scroll',12],['a5','lion',15],['a6','boat',20],['a7','flame',25],['a8','star',30],['a9','crown',45]];
+const FR=[['f0','Simple',0],['f2','Olivier',10],['f1','Or',18],['f4','Pourpre',22],['f3','Arc-en-ciel',30]];
+const THM=[['t0','Terre et or',0,'#2F7F7A','#2B2340','#C8643B'],['t1','Désert du Sinaï',15,'#A0701F','#4A2E10','#2F7F7A'],['t2','Mer Rouge',20,'#9E3A28','#3E1712','#B9862A'],['t3',"Jardin d'Éden",20,'#4E7F3A','#22331B','#B0583A'],['t4','Nuit de Bethléem',25,'#3F5A8A','#1C2540','#B0583A']];
+
+// ---- état ----
+const K='netoapp1';
+const def=()=>({pseudo:'',diff:0,placed:false,stars:[{},{},{},{}],pts:0,own:['a0','f0','t0','b0'],av:'a0',fr:'f0',th:'t0',bg:'b0',expert:false,friends:[],ch:{week:'',tries:0,best:0},ans:0,ok:0,at:0,intro:false,seenUnl:null,fresh:[]});
+let S=def();try{S=Object.assign(def(),JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+if(!S.coinV){S.coinV=1;S.pts=Math.min(S.pts||0,10);S.won=[]}
+let DB=null,USER=null,UID=null,ready=false,svT;
+function save(){S.at=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}clearTimeout(svT);svT=setTimeout(push,1200)}
+async function push(){if(!DB||!UID||!ready)return;try{await DB.doc('data/users/'+UID+'/state').set({json:JSON.stringify(S)})}catch(e){}}
+
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)};
+const avHTML=(a,f)=>{const e=icon((AV.find(x=>x[0]===a)||AV[0])[1],'78%');return f==='f3'?`<span>${e}</span>`:e};
+const setAv=(el,a,f)=>{el.className='av '+(f||'');el.innerHTML=avHTML(a,f)};
+
+// ---- semaine ----
+function weekNo(d=new Date()){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());t.setDate(t.getDate()-((t.getDay()+6)%7)+3);const f=new Date(t.getFullYear(),0,4);return [t.getFullYear(),1+Math.round(((t-f)/864e5-3+((f.getDay()+6)%7))/7)]}
+const [WY,WN]=weekNo();const WK=WY+'-S'+String(WN).padStart(2,'0');const WTH=CH[WN%CH.length];
+function daysLeft(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+(8-((n.getDay()+6)%7)-1)+1);return Math.max(1,Math.ceil((m-n)/864e5))}
+
+// ---- rendu général ----
+function applyTheme(){const b=view==='carte'?BGS[0]:(BGS.find(x=>x[0]===S.bg)||BGS[0]);document.body.style.backgroundColor=b[3];document.body.style.backgroundImage=bgCss(b);document.documentElement.style.setProperty('--page',b[3]);const t=THM.find(x=>x[0]===S.th)||THM[0];const r=document.documentElement.style;r.setProperty('--bg',t[3]);r.setProperty('--bg2',t[4]);r.setProperty('--ac',t[5])}
+function head(){if(!$('#ptsIco').innerHTML)$('#ptsIco').innerHTML=icon('coin',20,'vertical-align:-4px');setAv($('#hav'),S.av,S.fr);$('#hname').textContent=S.pseudo||'Pèlerin';$('#hdiff').textContent=DIFF[S.diff].n+' · '+DIFF[S.diff].lg;$('#hpts').textContent=S.pts}
+function renderAll(){applyTheme();head();renderMap();renderQuiz();renderDefi();renderProfil();renderCompass();renderNav()}
+let view='carte';
+
+// ---- déblocage progressif des onglets ----
+const UNL=[
+ {v:'quiz',n:1,ic:'books',t:'Quiz libres',d:"Révise par livre, par thème ou par personnage, à ton rythme."},
+ {v:'profil',n:2,ic:'person',t:'Profil et boutique',d:"Dépense tes pièces en avatars, cadres, thèmes et fonds, et règle ton niveau."},
+ {v:'defi',n:3,ic:'trophy',t:'Défi de la semaine',d:"10 questions chronométrées chaque semaine, avec ligues et classement."},
+ {v:'boussole',n:4,ic:'compass',t:'Boussole théologique',d:"Dix affirmations pour voir de quelles traditions chrétiennes tu te rapproches."}];
+const doneEp=()=>L.filter((_,i)=>S.stars.some(o=>o&&o[i]>0)).length;
+const tabOpen=v=>{const u=UNL.find(x=>x.v===v);return !u||doneEp()>=u.n};
+function renderNav(){
+  if(!Array.isArray(S.fresh))S.fresh=[];
+  if(S.placed&&!Array.isArray(S.seenUnl))S.seenUnl=UNL.filter(u=>tabOpen(u.v)).map(u=>u.v);
+  for(const b of document.querySelectorAll('nav button')){const v=b.dataset.v,lk=!tabOpen(v);
+    b.classList.toggle('lk',lk);b.classList.toggle('nw',!lk&&S.fresh.includes(v));b.setAttribute('aria-disabled',lk)}}
+function newUnlocks(){if(!Array.isArray(S.seenUnl))S.seenUnl=[];const n=UNL.filter(u=>tabOpen(u.v)&&!S.seenUnl.includes(u.v));
+  for(const u of n){S.seenUnl.push(u.v);if(!S.fresh.includes(u.v))S.fresh.push(u.v)}return n}
+function nextUnlockHint(){const u=UNL.find(x=>!tabOpen(x.v));if(!u)return '';const k=u.n-doneEp();
+  return `<p class="nxtu">${icon('lock',18,'vertical-align:-3px')} Encore ${k} épisode${k>1?'s':''} à réussir pour ouvrir « ${esc(u.t)} »</p>`}
+
+function show(v){if(!tabOpen(v)){const u=UNL.find(x=>x.v===v),k=u.n-doneEp();return toast(`${u.t} : réussis encore ${k} épisode${k>1?'s':''} du mode Histoire`)}
+ if(S.fresh&&S.fresh.includes(v)){S.fresh=S.fresh.filter(x=>x!==v);save()}
+ view=v;applyTheme();renderNav();for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',b.dataset.v===v);for(const s of document.querySelectorAll('main>section'))s.classList.toggle('hide',s.id!=='v-'+v);if(v==='carte')renderMap();if(v==='defi')loadBoard();scrollTo(0,0)}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+
+// ---- carte ----
+const starsOf=(i,d=S.diff)=>S.stars[d][i]||0;
+const unlocked=i=>i===0||starsOf(i-1)>0;
+const SUNP=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
+const SKY=(n,seed)=>{let s='',k=seed;for(let i=0;i<n;i++){k=(k*9301+49297)%233280;const x=10+k/233280*220;k=(k*9301+49297)%233280;const y=8+k/233280*60;s+=`M${(x-3).toFixed(0)} ${y.toFixed(0)}h6M${x.toFixed(0)} ${(y-3).toFixed(0)}v6`}return s};
+// une illustration à l'encre par ère, qui fait écho à ce qui s'y passe
+const ERA_ART=[
+ {tint:'#DDE3C6',d:()=>SUNP(60,46,22)+SK.tree(150,52)+SK.river(110,150)+SK.flowers(50,150)},
+ {tint:'#EAD8B8',d:()=>SKY(14,7)+SK.tent(80,120)+SK.sheep(176,150)+SK.hills(120,172)},
+ {tint:'#E6CFA6',d:()=>SK.mount(140,70)+SK.bush(54,110)+SK.waves(120,160)},
+ {tint:'#E5D4BC',d:()=>SK.city(120,80)+SK.hills(120,150)+`M180 160l-8-30c14-16 30-10 34 4l-6 26zM176 132l18 20M186 130l10 24`},
+ {tint:'#DEDCCF',d:()=>SK.river(120,70)+SK.scroll(70,140)+`M150 170v-40h10v-6h6v6h8v-10h6v10h8v40M160 150h20M200 170l6-14 6 14M140 170h80`},
+ {tint:'#D9E1DA',d:()=>SK.hills(120,60)+SK.boat(110,130)+SK.fish(196,168)+`M200 40l3 8h8l-6 5 2 8-7-5-7 5 2-8-6-5h8z`},
+ {tint:'#E8DAC4',d:()=>`M40 150c-6-14 4-22 10-34c4 10 12 14 6 34zM80 150c-6-14 4-22 10-34c4 10 12 14 6 34zM120 150c-6-14 4-22 10-34c4 10 12 14 6 34z`+SK.city(170,110)+SKY(8,31)+`M20 160h200`}];
+const eraBg=i=>{const a=ERA_ART[i];return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 200' width='240' height='200'><path d='${a.d()}' fill='none' stroke='#2B2340' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' opacity='.3'/></svg>`)}")`};
+
+// une vignette à l'encre par épisode, tirée de ses questions (120 x 100)
+const F3=(x,y)=>`M${x} ${y}c-4-8 1-14 4-20c3 6 7 10 3 20zM${x-6} ${y}h18`;
+const EP_ART=["<circle cx=\"40\" cy=\"42\" r=\"30\" fill=\"#F6D7A4\" stroke=\"none\"/><circle cx=\"40\" cy=\"42\" r=\"19\" fill=\"#E9B23F\"/><path d=\"M33 33a10 10 0 0 1 10-5\" stroke=\"#FFF3D6\" stroke-width=\"3\" fill=\"none\"/><path d=\"M40 8v8M40 68v8M6 42h8M66 42h8M16 18l6 6M58 60l6 6M16 66l6-6M58 24l6-6\" fill=\"none\"/><circle cx=\"86\" cy=\"66\" r=\"24\" fill=\"#3F7FA8\"/><path d=\"M70 56c8-6 16 0 13 7s6 12-1 16-14-5-13-11-6-8 1-12zM94 70c6-3 11 2 8 7s-7 4-9 0\" fill=\"#5E8C4A\"/><path d=\"M96 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z\" fill=\"#FFF3D6\"/>", "<path d=\"M60 34c-12-9-34-4-34 20s18 36 34 30c16 6 34-7 34-30S72 25 60 34z\" fill=\"#C8643B\"/><path d=\"M38 48c1-7 5-11 10-12\" stroke=\"#F2A784\" stroke-width=\"3.5\" fill=\"none\"/><path d=\"M60 34c0-9 3-14 7-18\" fill=\"none\"/><path d=\"M66 24c7-8 17-8 22-3-7 8-15 8-22 3z\" fill=\"#5E8C4A\"/><path d=\"M10 92c20 4 34-2 40-12s20-12 32-7 22 2 26-9c2-7-3-11-8-11\" fill=\"none\" stroke=\"#2B2340\" stroke-width=\"11\"/><path d=\"M10 92c20 4 34-2 40-12s20-12 32-7 22 2 26-9c2-7-3-11-8-11\" fill=\"none\" stroke=\"#86AE6A\" stroke-width=\"6.5\"/><path d=\"M14 92c3-2 6-2 8 0M30 90c2-3 5-3 8-1M58 76c3-2 6-2 8 0\" stroke=\"#4E7A3A\" stroke-width=\"2\" fill=\"none\"/><ellipse cx=\"96\" cy=\"52\" rx=\"9\" ry=\"6.5\" fill=\"#86AE6A\"/><circle cx=\"99\" cy=\"50\" r=\"1.6\" fill=\"#2B2340\" stroke=\"none\"/><path d=\"M88 55l-7 2m7-2l-6 4\" stroke=\"#B8432F\" stroke-width=\"1.8\" fill=\"none\"/>", "<path d=\"M10 70a50 48 0 0 1 100 0\" fill=\"none\" stroke=\"#2B2340\" stroke-width=\"2.2\"/><path d=\"M18 70a42 40 0 0 1 84 0\" fill=\"none\" stroke=\"#2B2340\" stroke-width=\"2.2\"/><path d=\"M26 70a34 32 0 0 1 68 0\" fill=\"none\" stroke=\"#2B2340\" stroke-width=\"2.2\"/><path d=\"M34 70a26 24 0 0 1 52 0\" fill=\"none\" stroke=\"#2B2340\" stroke-width=\"2.2\"/><path d=\"M4 82c10-6 18-6 28 0s18 6 28 0 18-6 28 0 18 6 28 0v16H4z\" fill=\"#3F7FA8\"/><path d=\"M16 74h88l-12 14H28z\" fill=\"#C8643B\"/><path d=\"M34 74V62h52v12z\" fill=\"#DDB47A\"/><path d=\"M30 62l30-12 30 12z\" fill=\"#2F7F7A\"/><rect x=\"54\" y=\"64\" width=\"12\" height=\"10\" fill=\"#FFF3D6\"/><path d=\"M90 26c4-5 11-5 14-1l-5 1c-1 4-6 7-10 5z\" fill=\"#FFF8EA\"/><path d=\"M104 25l5 1\" stroke=\"#E9B23F\" stroke-width=\"2.5\"/>", "<rect x=\"6\" y=\"4\" width=\"108\" height=\"92\" rx=\"16\" fill=\"#22304F\"/><g fill=\"#FFF3D6\" stroke=\"none\"><circle cx=\"20\" cy=\"18\" r=\"2\"/><circle cx=\"36\" cy=\"30\" r=\"1.6\"/><circle cx=\"52\" cy=\"14\" r=\"2.2\"/><circle cx=\"70\" cy=\"26\" r=\"1.6\"/><circle cx=\"86\" cy=\"12\" r=\"2\"/><circle cx=\"100\" cy=\"30\" r=\"2.2\"/><circle cx=\"26\" cy=\"44\" r=\"1.4\"/><circle cx=\"94\" cy=\"48\" r=\"1.6\"/><circle cx=\"62\" cy=\"40\" r=\"1.4\"/><circle cx=\"46\" cy=\"50\" r=\"1.2\"/><circle cx=\"78\" cy=\"44\" r=\"1.2\"/><circle cx=\"14\" cy=\"34\" r=\"1.2\"/><circle cx=\"108\" cy=\"16\" r=\"1.2\"/></g><path d=\"M86 14l2.5 5.5 5.5 2.5-5.5 2.5L86 30l-2.5-5.5-5.5-2.5 5.5-2.5z\" fill=\"#E9B23F\"/><path d=\"M6 84h108v-4H6z\" fill=\"#8E3F22\"/><path d=\"M24 84l36-38 36 38z\" fill=\"#DDB47A\"/><path d=\"M60 46l36 38H76z\" fill=\"#C49A5E\" stroke=\"none\"/><path d=\"M50 84l10-20 10 20z\" fill=\"#2B2340\"/><path d=\"M60 46v-6\" fill=\"none\"/>", "<defs><clipPath id=\"t\"><path d=\"M36 14h48l18 16-10 10-8-7v61H36V33l-8 7-10-10z\"/></clipPath></defs><g clip-path=\"url(#t)\" stroke=\"none\"><rect x=\"10\" y=\"10\" width=\"100\" height=\"16\" fill=\"#C8643B\"/><rect x=\"10\" y=\"26\" width=\"100\" height=\"14\" fill=\"#E9B23F\"/><rect x=\"10\" y=\"40\" width=\"100\" height=\"14\" fill=\"#2F7F7A\"/><rect x=\"10\" y=\"54\" width=\"100\" height=\"14\" fill=\"#E59A7A\"/><rect x=\"10\" y=\"68\" width=\"100\" height=\"14\" fill=\"#5E8C4A\"/><rect x=\"10\" y=\"82\" width=\"100\" height=\"14\" fill=\"#3F7FA8\"/></g><path d=\"M36 14h48l18 16-10 10-8-7v61H36V33l-8 7-10-10z\" fill=\"none\"/><path d=\"M52 14c2 6 14 6 16 0\" fill=\"#FFF3D6\"/>", "<rect x=\"6\" y=\"6\" width=\"108\" height=\"88\" rx=\"14\" fill=\"#F6D7A4\"/><path d=\"M6 94V24c10 6 18 4 26 12 6 18 10 38 12 58z\" fill=\"#3F7FA8\"/><path d=\"M114 94V24c-10 6-18 4-26 12-6 18-10 38-12 58z\" fill=\"#3F7FA8\"/><path d=\"M12 40c4-3 8-3 12 0M12 56c4-3 8-3 12 0M14 72c4-3 8-3 12 0M96 40c4-3 8-3 12 0M96 56c4-3 8-3 12 0M94 72c4-3 8-3 12 0\" stroke=\"#FFF3D6\" fill=\"none\"/><path d=\"M8 24c6-4 12-2 16 2M112 24c-6-4-12-2-16 2\" stroke=\"#FFF3D6\" stroke-width=\"3\" fill=\"none\"/><path d=\"M44 94c4-24 8-42 16-58 8 16 12 34 16 58z\" fill=\"#DDB47A\"/><path d=\"M60 40v50\" stroke=\"#E9B23F\" stroke-width=\"3\" stroke-dasharray=\"4 6\" fill=\"none\"/>", "<path d=\"M4 92l30-46 14 16 20-40 48 70z\" fill=\"#B39E80\"/><path d=\"M68 22l10 18-10-6-6 8z\" fill=\"#FFF3D6\" stroke=\"none\"/><path d=\"M24 56a13 13 0 0 1 26 0v38H24zM56 56a13 13 0 0 1 26 0v38H56z\" fill=\"#E7DBC4\"/><path d=\"M30 60h14M30 67h14M30 74h14M30 81h10M62 60h14M62 67h14M62 74h14M62 81h10\" stroke=\"#2B2340\" stroke-opacity=\".55\" stroke-width=\"2.2\" fill=\"none\"/><path d=\"M96 34l3 6 6 3-6 3-3 6-3-6-6-3 6-3z\" fill=\"#E9B23F\"/>", "<path d=\"M44 94V58h10v-8h7v8h10v-8h7v8h10v36z\" fill=\"#DDB47A\"/><path d=\"M60 62l5 9-5 6 5 9M48 70h10M70 82h12M50 86h8\" fill=\"none\"/><rect x=\"88\" y=\"44\" width=\"14\" height=\"10\" fill=\"#DDB47A\" transform=\"rotate(24 95 49)\"/><rect x=\"96\" y=\"66\" width=\"12\" height=\"9\" fill=\"#DDB47A\" transform=\"rotate(-18 102 70)\"/><path d=\"M4 30c24 0 38 10 46 26l8-5c-8-16-28-30-52-30z\" fill=\"#E9B23F\"/><path d=\"M4 22v10\" stroke-width=\"3\" fill=\"none\"/><path d=\"M58 40l8-6M60 50l10-2M54 32l4-8\" stroke=\"#C8643B\" stroke-width=\"2.5\" fill=\"none\"/>", "<path d=\"M14 16c8 26 20 40 38 46M14 16c14 16 26 26 40 28\" fill=\"none\" stroke=\"#8E3F22\" stroke-width=\"3\"/><path d=\"M50 60c6 4 12 0 8-8-4-6-12-6-12 2z\" fill=\"#C8643B\"/><circle cx=\"16\" cy=\"15\" r=\"3\" fill=\"#8E3F22\"/><circle cx=\"88\" cy=\"38\" r=\"9\" fill=\"#B39E80\"/><path d=\"M84 34a4 4 0 0 1 4-2\" stroke=\"#E7DBC4\" stroke-width=\"2.5\" fill=\"none\"/><path d=\"M62 44l12-2M64 52l10 0M66 36l10-4\" stroke=\"#C8643B\" stroke-width=\"2.5\" fill=\"none\"/><path d=\"M70 94c0-14 8-24 20-24s20 10 20 24z\" fill=\"#8E8270\"/><path d=\"M90 70v-8M72 86h36\" fill=\"none\"/>", "<path d=\"M20 70c-6-16 4-26 12-34 0 10 6 14 10 16 0-12 6-24 16-32 0 14 10 20 12 30 4-6 4-12 2-18 10 8 18 22 14 38z\" fill=\"#E9B23F\"/><path d=\"M34 70c-2-10 4-16 8-20 0 8 4 10 8 12 2-8 6-14 10-18 2 10 8 14 8 26z\" fill=\"#C8643B\"/><path d=\"M22 70h66l-6 14H30z\" fill=\"#8E3F22\"/><circle cx=\"40\" cy=\"84\" r=\"12\" fill=\"#DDB47A\"/><circle cx=\"40\" cy=\"84\" r=\"3\" fill=\"#2B2340\"/><path d=\"M40 72v24M28 84h24M32 76l16 16M48 76L32 92\" stroke-width=\"1.6\" fill=\"none\"/><path d=\"M88 70l18-12M94 78l20-6\" stroke=\"#E9B23F\" stroke-width=\"3\" fill=\"none\"/>", "<path d=\"M4 84c10-6 18-6 28 0s18 6 28 0 18-6 28 0 18 6 28 0v12H4z\" fill=\"#3F7FA8\"/><path d=\"M10 52c14-26 58-32 80-6l20-16v42l-20-14c-22 24-66 20-80-6z\" fill=\"#2F7F7A\"/><path d=\"M10 52c14 12 50 16 80 6-22 24-66 20-80-6z\" fill=\"#7FB0AB\" stroke=\"none\"/><path d=\"M10 52c14-26 58-32 80-6l20-16v42l-20-14c-22 24-66 20-80-6z\" fill=\"none\"/><path d=\"M10 52l12-2-10 6\" fill=\"#2B2340\"/><circle cx=\"28\" cy=\"42\" r=\"3\" fill=\"#FFF3D6\"/><circle cx=\"29\" cy=\"42\" r=\"1.4\" fill=\"#2B2340\" stroke=\"none\"/><path d=\"M48 36c6 6 6 22 0 30M60 34c6 6 6 24 0 32\" stroke=\"#256864\" fill=\"none\"/><path d=\"M84 20c0-6 6-10 6-14M76 24c-2-6 0-10 2-14\" stroke=\"#7FB0CF\" stroke-width=\"2.5\" fill=\"none\"/>", "<path d=\"M10 94V44h100v50z\" fill=\"#DDB47A\"/><path d=\"M10 60h100M10 77h100M30 44v16M58 44v16M86 44v16M18 60v17M44 60v17M72 60v17M100 60v17M30 77v17M58 77v17M86 77v17\" stroke=\"#9E7B4A\" stroke-width=\"2\" fill=\"none\"/><path d=\"M10 94V44h100v50z\" fill=\"none\"/><rect x=\"60\" y=\"22\" width=\"26\" height=\"14\" fill=\"#E7C891\" transform=\"rotate(-8 73 29)\"/><path d=\"M92 26l14-14M100 16l8 8-6 6-8-8z\" fill=\"#B39E80\"/><path d=\"M14 44v-10h10v10M96 44v-10h10v10\" fill=\"#DDB47A\"/>", "<rect x=\"6\" y=\"6\" width=\"108\" height=\"88\" rx=\"14\" fill=\"#22304F\"/><path d=\"M60 8l4 13 13 4-13 4-4 13-4-13-13-4 13-4z\" fill=\"#E9B23F\"/><path d=\"M60 42v14\" stroke=\"#E9B23F\" stroke-dasharray=\"2 4\" fill=\"none\"/><path d=\"M22 94V66l38-22 38 22v28z\" fill=\"#8E3F22\"/><path d=\"M14 68l46-30 46 30\" fill=\"none\" stroke=\"#DDB47A\" stroke-width=\"6\"/><path d=\"M42 94V74h36v20z\" fill=\"#E9B23F\" stroke=\"none\"/><path d=\"M46 90l14-8 14 8z\" fill=\"#DDB47A\"/><path d=\"M52 82c4-4 12-4 16 0\" fill=\"#FFF3D6\"/>", "<path d=\"M14 56h92l-10 36H24z\" fill=\"#C8643B\"/><path d=\"M20 66h80M22 76h76M24 86h72\" stroke=\"#8E3F22\" stroke-width=\"2\" fill=\"none\"/><path d=\"M14 56h92l-10 36H24z\" fill=\"none\"/><ellipse cx=\"34\" cy=\"52\" rx=\"14\" ry=\"9\" fill=\"#DDB47A\"/><ellipse cx=\"58\" cy=\"48\" rx=\"15\" ry=\"10\" fill=\"#E7C891\"/><ellipse cx=\"84\" cy=\"52\" rx=\"14\" ry=\"9\" fill=\"#DDB47A\"/><path d=\"M28 50c3-2 7-2 10 0M52 46c3-2 8-2 11 0M78 50c3-2 7-2 10 0\" stroke=\"#9E7B4A\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M34 24c8-10 24-10 32 0-8 10-24 10-32 0zM66 24l10-7v14z\" fill=\"#3F7FA8\"/><path d=\"M54 36c8-10 24-10 32 0-8 10-24 10-32 0zM86 36l10-7v14z\" fill=\"#2F7F7A\"/><circle cx=\"40\" cy=\"23\" r=\"1.4\" fill=\"#2B2340\" stroke=\"none\"/><circle cx=\"60\" cy=\"35\" r=\"1.4\" fill=\"#2B2340\" stroke=\"none\"/>", "<circle cx=\"60\" cy=\"58\" r=\"40\" fill=\"#F6D7A4\" stroke=\"none\"/><circle cx=\"60\" cy=\"58\" r=\"26\" fill=\"#F2C27A\" stroke=\"none\"/><path d=\"M4 94c18-22 40-30 56-30s38 8 56 30z\" fill=\"#5E8C4A\"/><path d=\"M55 16h10v20h18v10H65v32H55V46H37V36h18z\" fill=\"#8E3F22\"/><path d=\"M57 18v18M57 48v28\" stroke=\"#B0583A\" stroke-width=\"2\" fill=\"none\"/><path d=\"M80 94c0-10 6-16 12-16s12 6 12 16\" fill=\"#2B2340\"/><circle cx=\"106\" cy=\"88\" r=\"8\" fill=\"#B39E80\"/>", "<path d=\"M30 40c8 2 14-2 20-8 6-8 14-12 22-12 4 0 7 2 8 5l-7 1c-1 12-10 22-24 23-9 1-16-3-19-9z\" fill=\"#FFF8EA\"/><path d=\"M38 40c6-12 15-20 26-24-7 9-10 18-26 24z\" fill=\"#D8C6A6\"/><path d=\"M80 25l7 2-7 3z\" fill=\"#E9B23F\"/><circle cx=\"73\" cy=\"24\" r=\"1.4\" fill=\"#2B2340\" stroke=\"none\"/><path d=\"M22 92c-8-12 0-22 6-30 2 8 8 10 6 20 4-4 6-8 4-12 8 8 6 18-2 22z\" fill=\"#E9B23F\"/><path d=\"M54 92c-8-12 0-22 6-30 2 8 8 10 6 20 4-4 6-8 4-12 8 8 6 18-2 22z\" fill=\"#C8643B\"/><path d=\"M86 92c-8-12 0-22 6-30 2 8 8 10 6 20 4-4 6-8 4-12 8 8 6 18-2 22z\" fill=\"#E9B23F\"/><path d=\"M60 56v6M30 54v6M92 54v6\" stroke=\"#E9B23F\" stroke-width=\"2.5\" fill=\"none\"/>", "<circle cx=\"60\" cy=\"56\" r=\"44\" fill=\"#F6D7A4\" stroke=\"none\"/><circle cx=\"60\" cy=\"56\" r=\"30\" fill=\"#FBE6B8\" stroke=\"none\"/><path d=\"M8 94V56h104v38z\" fill=\"#E9B23F\"/><path d=\"M8 56l8-8h88l8 8\" fill=\"#C9922C\"/><path d=\"M28 56V30h12v26M80 56V30h12v26M50 56V20h20v36\" fill=\"#E9B23F\"/><path d=\"M28 30l6-8 6 8M80 30l6-8 6 8M50 20l10-12 10 12\" fill=\"#C8643B\"/><path d=\"M18 94V78a7 7 0 0 1 14 0v16M53 94V74a7 7 0 0 1 14 0v20M88 94V78a7 7 0 0 1 14 0v16\" fill=\"#FFF8EA\"/><circle cx=\"60\" cy=\"40\" r=\"3\" fill=\"#2F7F7A\"/><circle cx=\"34\" cy=\"44\" r=\"2\" fill=\"#3F7FA8\"/><circle cx=\"86\" cy=\"44\" r=\"2\" fill=\"#3F7FA8\"/>"];
+const INKC=c=>{const n=parseInt(c.slice(1),16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255;return .3*r+.59*g+.11*b};
+const inkify=s=>s.replace(/(fill|stroke)="(#[0-9A-Fa-f]{6})"/g,(m,k,c)=>{const l=INKC(c);if(k==='stroke')return `stroke="${l>.55?'#FBF6EA':'#2B2340'}"`;return `fill="${l<.33?'#2B2340':l<.6?'#D8CBB2':'#FBF6EA'}"`});
+const SEP='#6E5A44';
+const softInk=s=>s.replace(/(fill|stroke)="(#[0-9A-Fa-f]{6})"/g,(m,k,c)=>{const l=INKC(c);if(k==='stroke')return l>.55?'stroke="none"':`stroke="${SEP}"`;return l<.33?`fill="${SEP}" fill-opacity=".16"`:l<.6?`fill="${SEP}" fill-opacity=".07"`:'fill="none"'}).replace(/stroke="#FFF3D6"|stroke="#F2A784"|stroke="#E7DBC4"/g,'stroke="none"').replace(/stroke="none" stroke-width="6.5"/g,'stroke="#6E5A44" stroke-width="1.6"').replace(/stroke-width="(1[0-9]|[6-9])(\.\d+)?"/g,(m)=>m+' stroke-opacity=".22"');
+const vigBg=i=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100' width='120' height='100'><g stroke='${SEP}' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'>${softInk(EP_ART[i]).replace(/"/g,"'")}</g></svg>`)}")`;
+
+// petits dessins sépia semés sur tout le papier, tirés des épisodes de chaque période
+const ERA_SK=[['tree','river','flowers','sheep'],['tent','sheep','hills','tree'],['mount','bush','waves','tent'],['city','hills','sheep','tree'],['river','scroll','city','lamp'],['boat','fish','lamp','hills'],['lamp','scroll','city','fish']];
+const scItem=(it,x,y,sc,rot)=>typeof it==='number'
+ ?`<g transform='translate(${x-60*sc} ${y-50*sc}) rotate(${rot} ${60*sc} ${50*sc}) scale(${sc})'>${softInk(EP_ART[it]).replace(/"/g,"'")}</g>`
+ :`<g transform='translate(${x} ${y}) rotate(${rot}) scale(${sc*.9}) translate(-120 -100)'><path d='${SK[it](120,100)}' fill='none'/></g>`;
+const ERA_BIG=[[1,2],[3,4],[5,6],[8,9],[10,11],[12,14],[15,16]];
+function scatter(W,H,pool,seed,opt={}){const r=(n=>()=>(n=(n*9301+49297)%233280)/233280)(seed),cw=opt.cw||92,ch=opt.ch||84,sc=opt.sc||.4;let g='',k=0;
+ // une ou deux grandes images clés de la période, puis les petits dessins autour
+ const bigS=Math.min(1.35,W/300),bw=120*bigS,bh=100*bigS,boxes=(opt.big||[]).slice(0,H>520?2:1).map((it,q)=>{const cx=q?W-bw/2-14:bw/2+14,cy=q?H*.7:H*.3;g+=`<g stroke-width='1.5' opacity='.85'>${scItem(it,cx,cy,bigS,q?5:-5)}</g>`;return[cx-bw/2-16,cy-bh/2-16,cx+bw/2+16,cy+bh/2+16]});
+ for(let y=ch/2;y<H;y+=ch)for(let x=cw/2+(Math.round(y/ch)%2?cw/2:0);x<W+cw/2;x+=cw){if(r()<.12||boxes.some(([a,b,c,d])=>x>a&&x<c&&y>b&&y<d))continue;const it=pool[(k++*7+Math.floor(r()*pool.length))%pool.length];g+=scItem(it,x+(r()-.5)*cw*.35,y+(r()-.5)*ch*.35,sc*(.85+r()*.3),((r()-.5)*24).toFixed(0))}
+ for(let i=0;i<Math.round(W*H/9000);i++){const x=(r()*W).toFixed(0),y=(r()*H).toFixed(0);g+=`<path d='M${x-3} ${y}h6M${x} ${y-3}v6'/>`}
+ return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'><g stroke='${SEP}' stroke-width='${opt.sw||2.6}' stroke-linejoin='round' stroke-linecap='round' fill='none' opacity='${opt.op||.42}'>${g}</g></svg>`)}")`};
+function renderMap(){
+  const m=$('#map'),W=m.clientWidth||360,gap=118,top=70;let y=top,pts=[],h='',lastEra=-1;const bands=[];
+  L.forEach((l,i)=>{let first=false;if(l.era!==lastEra){bands.push([l.era,y-60]);h+=`<div class="era" style="top:${y-28}px"><span>${esc(ERAS[l.era])}</span></div>`;y+=74;lastEra=l.era;first=true}
+    const x=W/2+Math.sin(i*1.15)*W*.27;pts.push([x,y]);
+    const s=starsOf(i),lk=!unlocked(i),cur=!lk&&!s;
+    h+=`<div class="node ${lk?'lock':''} ${cur?'cur':''} ${first?'first':''}" style="left:${x}px;top:${y}px">${i===0&&cur&&!doneEp()?'<div class="coach">Commence ici</div>':''}<button data-l="${i}" aria-label="Épisode ${i+1} : ${esc(l.t)}${lk?' (verrouillé)':''}${first?', début de « '+esc(ERAS[l.era])+' »':''}">${lk?icon('lock',first?38:30):i+1}</button><div class="st">${starsRow(s,first?24:20)}</div><em>${esc(l.t)}</em></div>`;y+=gap+(first?18:0)});
+  const H=y;let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const [a,b]=pts[i-1],[c,e]=pts[i];d+=` C${a} ${(b+e)/2} ${c} ${(b+e)/2} ${c} ${e}`}
+  const bg=bands.map(([e,t],k)=>{const b=(k+1<bands.length?bands[k+1][1]:H)-t;return `<div class="eraBg" style="top:${t}px;height:${b}px;background-color:${ERA_ART[e].tint};background-image:${scatter(W,Math.round(b),[...L.map((l,j)=>l.era===e?j:-1).filter(j=>j>=0),...ERA_SK[e]],e*977+31,{big:ERA_BIG[e]}).replace(/"/g,'&quot;')};background-size:100% 100%"></div>`}).join('');
+  m.style.height=H+'px';
+  m.innerHTML=bg+`<svg class="path" width="${W}" height="${H}"><path d="${d}" fill="none" stroke="#B8915A" stroke-width="26" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#DDB47A" stroke-width="19" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#E9B23F" stroke-width="4" stroke-dasharray="6 12" stroke-linecap="round"/></svg>`+h;
+  const done=L.filter((_,i)=>starsOf(i,2)>0).length;
+  $('#exp').textContent=S.expert?'Mode Expert débloqué. Choisis-le dans ton profil pour la course aux étoiles en 12 secondes.':`Termine la carte en Difficile pour débloquer le mode Expert (${done}/${L.length} épisodes).`;
+}
+$('#map').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b)return;const i=+b.dataset.l;if(!unlocked(i))return toast("Termine d'abord l'épisode précédent");intro(i)});
+new ResizeObserver(()=>{if(view==='carte')renderMap()}).observe($('#app'));
+
+const ov=$('#ov'),ovIn=$('#ovIn');
+const openOv=h=>{ovIn.innerHTML=h;ov.classList.remove('hide');ov.scrollTop=0;document.body.style.overflow='hidden'};
+const closeOv=()=>{ov.classList.add('hide');document.body.style.overflow='';stopT()};
+function intro(i){const l=L[i];openOv(`<div class="bar0"><button class="x" data-x aria-label="Fermer">×</button><div class="f" style="font-size:18px">Épisode ${i+1} · ${esc(ERAS[l.era])}</div></div>
+<div class="big"><h1>${esc(l.t)}</h1></div>
+<div class="read"><small>À lire avant de jouer</small><div class="f" style="font-size:20px;margin-top:4px">${esc(l.read)}</div>
+<blockquote>${esc(l.txt)}</blockquote><small>${esc(l.ref)} · Louis Segond 1910</small></div>
+<p style="text-align:center;opacity:.9">5 questions · ${esc(DIFF[S.diff].n)} (${esc(DIFF[S.diff].d)})</p>
+<button class="btn" style="width:100%" id="goL">Jouer</button>`);
+ $('#goL').onclick=()=>play({kind:'story',li:i,title:l.t,qs:levelQs(i),...DIFF[S.diff]})}
+function levelQs(i){const t=S.diff+1;return shuf(Q.filter(x=>x.li===i)).sort((a,b)=>Math.abs(a.d-t)-Math.abs(b.d-t)).slice(0,5).sort((a,b)=>a.d-b.d)}
+
+// ---- moteur de questions ----
+let G=null,tmr=null;
+const stopT=()=>{clearInterval(tmr);tmr=null};
+function play(cfg){G={...cfg,i:0,ok:0,score:0,res:[],log:[]};step()}
+function step(){
+  stopT();const q=G.qs[G.i];if(!q)return finish();
+  const opts=shuf([q.a,...shuf(q.w).slice(0,G.opt-1)]);G.cur={q,opts,done:false,t0:Date.now()};
+  openOv(`<div class="bar0"><button class="x" data-x aria-label="Quitter">×</button><div class="prog"><i style="width:${G.i/G.qs.length*100}%"></i></div>${G.t?`<div class="tm" id="tm">${G.t}</div>`:`<div class="tm">${G.i+1}/${G.qs.length}</div>`}</div>
+<div class="qc"><div class="tag">${esc(G.title)}</div><h2>${glo(q.q,q.a)}</h2>
+<div class="opts">${opts.map((o,k)=>`<button data-o="${k}">${esc(o)}</button>`).join('')}</div>
+<div class="fb" id="fb">${G.hint&&q.ref?`<button class="lnk" id="hint">Indice</button>`:''}${G.kind==='quiz'&&QLV()?`<button class="lnk" id="easier" style="color:var(--mut)">Trop technique ? Passer en Découverte</button>`:''}</div></div>`);
+  if($('#easier'))$('#easier').onclick=()=>{S.qlv=0;save();renderQuiz();const f=G.filter;toast('Niveau Découverte');startQuiz(f.k,f.v)};
+  if($('#hint'))$('#hint').onclick=()=>{$('#hint').outerHTML=`<span style="color:var(--mut)">Cherche dans ${esc(q.ref)}</span>`};
+  if(G.t){const end=Date.now()+G.t*1000;tmr=setInterval(()=>{const r=Math.max(0,(end-Date.now())/1000),el=$('#tm');if(el){el.textContent=Math.ceil(r);el.classList.toggle('low',r<=3)}if(r<=0)answer(-1)},100)}
+}
+function answer(k){
+  const c=G.cur;if(!c||c.done)return;c.done=true;stopT();
+  const good=k>=0&&c.opts[k]===c.q.a,el=(Date.now()-c.t0)/1000;
+  for(const b of ovIn.querySelectorAll('.opts button')){const o=c.opts[+b.dataset.o];b.disabled=true;if(o===c.q.a)b.classList.add('ok');else if(+b.dataset.o===k)b.classList.add('ko')}
+  if(good){G.ok++;G.score+=G.kind==='defi'?100+Math.round(Math.max(0,G.t-el)*10):10*G.m;
+    if(G.kind!=='place'){const id=c.q.li<0?'d'+c.q.qi:'q'+c.q.li+'-'+c.q.qi;if(!Array.isArray(S.won))S.won=[];if(!S.won.includes(id)){const n=el<2?2:1;S.won.push(id);S.pts+=n;G.coins=(G.coins||0)+n;c.coin=n;save();head()}}}
+  G.res.push(good);G.log.push({q:c.q,good});if(G.kind!=='place'){S.ans++;if(good)S.ok++}
+  if(G.kind==='defi'){setTimeout(()=>{G.i++;step()},700);return}
+  $('#fb').innerHTML=`<span style="color:${good?'var(--ok)':'var(--ko)'}">${k<0?'Temps écoulé':good?'Bien vu !':'Raté'}${c.q.ref?' · '+esc(c.q.ref):''}</span>${c.coin?`<span class="gain">+${c.coin} ${icon('coin',18,'vertical-align:-4px')}${c.coin>1?' rapide !':''}</span>`:''}${G.kind==='place'||c.q.li<0?'':`<button class="lnk" id="rdB">Lire l'épisode</button>`}${c.q.x?`<div class="vs ex"><small>${icon('lamp',20,'vertical-align:-5px;margin-right:4px')}À savoir</small><p>${glo(c.q.x)}</p></div>`:''}${vcard(c.q.ref)}<button class="btn" id="nx" style="width:100%">Suivant</button>`;
+  if($('#rdB'))$('#rdB').onclick=()=>reader(c.q.li,c.q.ref);
+  $('#nx').onclick=()=>{G.i++;step()};$('#nx').focus();
+}
+ovIn.addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o)return answer(+o.dataset.o);if(e.target.closest('[data-x]')){if(G&&G.kind==='place'&&!S.placed)return;closeOv();G=null;renderMap()}});
+
+function reader(li,ref){const l=L[li],rd=$('#rd');$('#rdIn').innerHTML=`<div class="read" style="margin:0"><small>${esc(ref)} · épisode « ${esc(l.t)} »</small>
+${vcard(ref).replace('class="vs"','class="vs" style="margin-top:10px"')}<div class="f" style="font-size:19px;margin-top:14px">Passage à lire : ${esc(l.read)}</div><blockquote>${esc(l.txt)}</blockquote><small>Extrait : ${esc(l.ref)} · Louis Segond 1910</small>
+<button class="btn alt" style="width:100%;margin-top:14px" id="rdX">Fermer</button></div>`;rd.classList.remove('hide');$('#rdX').onclick=()=>rd.classList.add('hide');$('#rdX').focus()}
+$('#rd').addEventListener('click',e=>{if(e.target.id==='rd')e.currentTarget.classList.add('hide')});
+
+function finish(){
+  const n=G.qs.length,ok=G.ok;let h='';
+  if(G.kind==='story'){
+    const st=ok===5?3:ok===4?2:ok===3?1:0,prev=starsOf(G.li),gain=0;
+    if(st>prev)S.stars[S.diff][G.li]=st;
+    let unl='';if(!S.expert&&L.every((_,i)=>starsOf(i,2)>0)){S.expert=true;unl='<p class="f" style="font-size:20px;color:var(--gold)">Mode Expert débloqué !</p>'}
+    const nu=newUnlocks();
+    save();head();renderNav();
+    const tabs=nu.map(u=>`<div class="unlk"><div class="ic">${icon(u.ic,44)}</div><div style="flex:1"><small style="font-weight:800;opacity:.8">Nouvel onglet débloqué</small><b>${esc(u.t)}</b><p>${esc(u.d)}</p></div><button data-go="${u.v}">Découvrir </button></div>`).join('')||(st?nextUnlockHint():'');
+    h=`<div class="big"><div class="stars3">${starsRow(st,58)}</div><h1>${st?'Épisode réussi':'Presque !'}</h1><p>${ok}/5 bonnes réponses${G.coins?' · +'+G.coins+' pièce'+(G.coins>1?'s':''):' · aucune nouvelle pièce'}</p>${unl}</div>
+${tabs}<div class="read"><small>Ce qui s'est passé</small><p style="margin:6px 0 0;font-size:17px">${esc(L[G.li].sum)}</p></div>${recap()}
+<div style="display:grid;gap:10px;margin-top:16px">${st&&G.li<L.length-1?`<button class="btn" id="nextL">Épisode suivant</button>`:''}<button class="btn alt" id="again">${st?'Rejouer pour 3 étoiles':'Réessayer (3 bonnes réponses minimum)'}</button><button class="btn alt" data-x>Retour à la carte</button></div>`;
+    openOv(h);const li=G.li;if($('#nextL'))$('#nextL').onclick=()=>intro(li+1);$('#again').onclick=()=>intro(li);
+    ovIn.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeOv();G=null;show(b.dataset.go)});
+  } else if(G.kind==='quiz'){
+    save();head();
+    openOv(`<div class="big"><h1>${ok}/${n}</h1><p>${esc(G.title)}${G.coins?' · +'+G.coins+' pièce'+(G.coins>1?'s':''):' · aucune nouvelle pièce'}</p></div>${recap()}<div style="display:grid;gap:10px;margin-top:16px"><button class="btn" id="again">Nouvelle série</button><button class="btn alt" data-x>Retour</button></div>`);
+    const f=G.filter;$('#again').onclick=()=>startQuiz(f.k,f.v);
+  } else if(G.kind==='defi'){
+    const sc=G.score,best=Math.max(S.ch.best,sc),rec=sc>S.ch.best;S.ch.best=best;save();head();submitScore();
+    openOv(`<div class="big"><small class="f">${esc(TH[WTH])}</small><h1>${sc} pts</h1><p>${ok}/10 bonnes réponses${rec?' · nouveau record !':''}</p><p>Meilleur score de la semaine : <b>${best}</b> · ${3-S.ch.tries} essai(s) restant(s)</p></div>${recap()}<button class="btn" data-x style="width:100%;margin-top:16px">Voir le classement</button>`);
+    renderDefi();
+  } else if(G.kind==='place'){
+    const d=ok<=2?0:ok<=4?1:2;
+    openOv(`<div class="big"><h1>${ok}/6</h1><p>On te propose le niveau <b>${DIFF[d].n}</b>. Tu peux en choisir un autre.</p></div>
+<div class="lvl">${DIFF.slice(0,3).map((x,k)=>`<button data-pd="${k}" class="${k===d?'on':''}" style="color:var(--ink)">${x.n}<small>${x.d}</small></button>`).join('')}<button disabled style="color:var(--ink)">Expert<small>Se débloque en finissant le Difficile</small></button></div>
+<button class="btn" style="width:100%;margin-top:16px" id="pgo">C'est parti</button>`);
+    let pick=d;ovIn.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{pick=+b.dataset.pd;ovIn.querySelectorAll('[data-pd]').forEach(x=>x.classList.toggle('on',x===b))});
+    $('#pgo').onclick=()=>{S.diff=pick;S.placed=true;save();closeOv();renderAll();show('carte')};
+  }
+}
+
+// ---- introduction : enchaînement d'images ----
+const SLIDES=[
+ {bg:'#F6D7A4',
+  art:`<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" style="inset:0;width:100%;height:100%"><rect width="300" height="300" fill="#F6D7A4"/><rect y="0" width="300" height="70" fill="#EFC3A0"/><g style="animation:rise 3s ease-out both"><circle cx="150" cy="200" r="70" fill="#FFF3D6" opacity=".35"/><circle cx="150" cy="200" r="48" fill="#FFF3D6" opacity=".6"/><circle cx="150" cy="200" r="32" fill="#FFF3D6"/></g><path d="M-10 205 Q60 170 120 195 T230 180 T310 190 V300 H-10Z" fill="#9FBFA7"/><path d="M-10 230 Q80 205 160 228 T310 220 V300 H-10Z" fill="#5E8C4A"/><path d="M-10 240 Q80 220 160 236 T310 232" fill="none" stroke="#7FA868" stroke-width="3"/><path d="M40 300 C90 270 120 262 150 255 C190 246 230 250 310 244" fill="none" stroke="#B8915A" stroke-width="20" stroke-linecap="round"/><path d="M40 300 C90 270 120 262 150 255 C190 246 230 250 310 244" fill="none" stroke="#DDB47A" stroke-width="14" stroke-linecap="round"/><path d="M40 300 C90 270 120 262 150 255 C190 246 230 250 310 244" fill="none" stroke="#E9B23F" stroke-width="3" stroke-dasharray="5 9" stroke-linecap="round"/></svg>
+<div style="left:50%;bottom:16%;margin-left:-88px;width:176px;animation:pop .8s .4s both"><svg viewBox="0 0 176 90" style="position:static;display:block;width:176px"><ellipse cx="96" cy="84" rx="80" ry="7" fill="#2B2340" opacity=".2"/><path d="M6 64h164l4 16H2z" fill="#8E3F22"/><path d="M8 58h160v14H8z" fill="#C8643B"/><path d="M88 66C70 50 40 40 10 46l-2 12c30-6 60 2 80 12z" fill="#FFF3D6"/><path d="M88 66c18-16 48-26 78-20l2 12c-30-6-60 2-80 12z" fill="#F1E1C2"/><path d="M24 50c20-3 40 1 56 8M24 56c20-3 40 1 56 8M96 58c16-7 36-11 56-8M96 64c16-7 36-11 56-8" stroke="#2B2340" stroke-opacity=".25" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div>
+<div style="left:50%;top:22%;margin-left:-32px;animation:fly 2.4s ease-out both"><div style="position:static;animation:bob 2.4s 2.4s ease-in-out infinite"><svg viewBox="0 0 64 64" style="position:static;display:block;width:64px"><circle cx="32" cy="35" r="27" fill="#8C6418"/><circle cx="32" cy="31" r="27" fill="#E9B23F"/><path d="M14 20a27 27 0 0 1 18-16" stroke="#F8DE96" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M32 16l4.4 9 9.9 1.4-7.2 7 1.7 9.8L32 38.6l-8.8 4.6 1.7-9.8-7.2-7 9.9-1.4z" fill="#FFF3D6"/></svg></div></div>`,
+  t:'Bienvenue sur Netoapp',p:"Toute la Bible, de la Création à l'Apocalypse, racontée épisode par épisode. On t'explique en quelques images."},
+ {bg:'#C8643B',
+  art:`<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" style="inset:0;width:100%;height:100%"><rect width="300" height="300" fill="#C8643B"/><circle cx="240" cy="70" r="60" fill="#D9805A"/><circle cx="240" cy="70" r="38" fill="#E59A7A"/><path d="M-10 240 Q90 205 170 232 T310 222 V300 H-10Z" fill="#A04E2C"/><path d="M-10 265 Q100 245 200 262 T310 258 V300 H-10Z" fill="#8E3F22"/></svg>
+<div class="qcard pop" style="animation-delay:.3s;background:#FFF3D6"><div class="f" style="font-size:13px;color:var(--mut)">Question 1/6</div><div class="f" style="font-size:19px;margin-top:4px">Qui a construit l'arche ?</div>
+<span class="o" style="background:#F3E6CC">Moïse</span><span class="o" style="background:#F3E6CC;animation:okc .4s 2.2s forwards">Noé ✓</span><span class="o" style="background:#F3E6CC">Abraham</span></div>`,
+  t:"D'abord, quelques questions",p:"Six petites questions pour voir où tu en es. Pas de piège ni de note : elles servent seulement à te proposer le niveau qui te convient."},
+ {bg:'#9FBFA7',
+  art:`<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" style="inset:0;width:100%;height:100%"><rect width="300" height="300" fill="#F3E6CC"/><ellipse cx="80" cy="262" rx="90" ry="40" fill="#CFE0C9"/><ellipse cx="220" cy="175" rx="90" ry="40" fill="#C9DCEA"/><ellipse cx="80" cy="85" rx="90" ry="40" fill="#F0DDBB"/><ellipse cx="170" cy="20" rx="90" ry="34" fill="#E2D4C0"/><path d="M80 260 C80 210 220 220 220 170 C220 120 80 130 80 80 C80 50 150 40 160 30" fill="none" stroke="#B8915A" stroke-width="24" stroke-linecap="round"/><path d="M80 260 C80 210 220 220 220 170 C220 120 80 130 80 80 C80 50 150 40 160 30" fill="none" stroke="#DDB47A" stroke-width="17" stroke-linecap="round"/><path d="M80 260 C80 210 220 220 220 170 C220 120 80 130 80 80 C80 50 150 40 160 30" fill="none" stroke="#E9B23F" stroke-width="3" stroke-dasharray="5 10" stroke-linecap="round"/><g fill="#5E8C4A"><circle cx="30" cy="215" r="14"/><rect x="28" y="222" width="4" height="16" fill="#8E3F22"/></g><g fill="#3F7FA8"><path d="M250 210q10-8 20 0t20 0" stroke="#3F7FA8" stroke-width="4" fill="none"/></g><rect x="128" y="96" width="16" height="26" fill="#B39E80"/><rect x="128" y="91" width="5" height="5" fill="#B39E80"/><rect x="139" y="91" width="5" height="5" fill="#B39E80"/></svg>
+${[[27,86,'1',.2,'★★★'],[73,57,'2',.9,'★★'],[27,27,'3',1.6,''],[53,10,'L',2.1,'']].map(([x,y,n,d,s])=>`<div class="pop" style="left:${x}%;top:${y}%;transform:translate(-50%,-50%);animation-delay:${d}s"><div style="position:static;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:700 22px Proza Libre,sans-serif;color:#6a3d00;background:${n==='L'?'#B39E80':'#E9B23F'};box-shadow:0 5px 0 ${n==='L'?'#7d6c55':'#8C6418'},inset 5px 5px 0 rgba(255,243,214,.45);margin-left:-27px;margin-top:-27px">${n==='L'?icon('lock',28):n}</div><div style="position:static;text-align:center;margin-left:-27px;width:54px;line-height:0">${s?starsRow(s.length,15):''}</div></div>`).join('')}`,
+  t:'Le mode Histoire',p:"Tu lis un court passage, tu réponds à 5 questions et tu gagnes jusqu'à 3 étoiles. Chaque épisode réussi ouvre le suivant, dans l'ordre de la Bible."},
+ {bg:'#2F7F7A',
+  art:`<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" style="inset:0;width:100%;height:100%"><rect width="300" height="300" fill="#2F7F7A"/><circle cx="150" cy="70" r="46" fill="#3E8F89"/><circle cx="150" cy="70" r="30" fill="#4C9E96"/><path d="M-10 250 Q80 215 160 240 T310 230 V300 H-10Z" fill="#256864"/><path d="M-10 275 Q100 258 200 272 T310 268 V300 H-10Z" fill="#1C5450"/></svg>
+<div style="left:0;right:0;top:9%;display:flex;justify-content:center;animation:pop .6s .2s both"><svg viewBox="0 0 80 80" style="position:static;width:76px"><circle cx="40" cy="44" r="34" fill="#8C6418"/><circle cx="40" cy="40" r="34" fill="#E9B23F"/><path d="M40 20l5.6 11.4 12.6 1.8-9.1 8.9 2.1 12.5L40 48.7l-11.2 5.9 2.1-12.5-9.1-8.9 12.6-1.8z" fill="#FFF3D6"/></svg></div>
+<div style="left:0;right:0;top:52%;display:flex;justify-content:center;gap:16px">${UNL.map((u,k)=>`<div class="ilk" style="position:relative;background:rgba(255,243,214,.2);animation:unl .4s ${1+k*.7}s forwards">${icon(u.ic,40)}<span style="animation:swap1 .1s ${1+k*.7}s forwards">${icon('lock',24)}</span><span style="opacity:0;animation:swap2 .1s ${1+k*.7}s forwards">${icon('unlock',24)}</span><em>${['Quiz','Profil','Défi','Boussole'][k]}</em></div>`).join('')}</div>`,
+  t:'Le reste se débloque en chemin',p:"Au début, seul le mode Histoire est ouvert. Chaque épisode réussi ouvre un nouvel onglet : quiz libres, profil, défi de la semaine, puis boussole."}];
+let iIdx=0,iT=null,iDone=null;const IDUR=8000;
+function playIntro(cb){iDone=cb;iIdx=0;$('#intro').classList.remove('hide');document.body.style.overflow='hidden';
+  $('#iBars').innerHTML=SLIDES.map(()=>'<i><b></b></i>').join('');drawSlide()}
+function drawSlide(){clearTimeout(iT);const s=SLIDES[iIdx],last=iIdx===SLIDES.length-1;
+  $('#iBars').querySelectorAll('i').forEach((b,k)=>{b.className=k<iIdx?'done':k===iIdx?(last?'done':'run'):'';b.style.setProperty('--dur',IDUR+'ms')});
+  $('#iStage').innerHTML=`<div class="sc" style="background:${s.bg}">${s.art}</div><button class="tap p" aria-label="Image précédente"></button><button class="tap n" aria-label="Image suivante"></button>`;
+  $('#iTxt').innerHTML=`<div class="itxt"><h2>${esc(s.t)}</h2><p>${esc(s.p)}</p>${last?`<button class="btn" id="iGo">${iDone?"C'est parti":'Fermer'}</button>`:''}</div>`;
+  $('#iSkip').classList.toggle('hide',last);
+  if(last){$('#iGo').onclick=endIntro;$('#iGo').focus()}else iT=setTimeout(()=>goSlide(1),IDUR)}
+function goSlide(d){const n=iIdx+d;if(n<0)return drawSlide();if(n>=SLIDES.length)return endIntro();iIdx=n;drawSlide()}
+function endIntro(){clearTimeout(iT);$('#intro').classList.add('hide');document.body.style.overflow='';if(!S.intro){S.intro=true;save()}const cb=iDone;iDone=null;if(cb)cb()}
+$('#iStage').addEventListener('click',e=>{if(e.target.closest('.tap.p'))goSlide(-1);else if(e.target.closest('.tap.n'))goSlide(1)});
+$('#iSkip').onclick=()=>{iIdx=SLIDES.length-1;drawSlide()};
+document.addEventListener('keydown',e=>{if($('#intro').classList.contains('hide'))return;if(e.key==='ArrowRight')goSlide(1);else if(e.key==='ArrowLeft')goSlide(-1);else if(e.key==='Escape')endIntro()});
+$('#reIntro').onclick=()=>playIntro(null);
+let rsT=null;$('#resetP').onclick=async()=>{const b=$('#resetP');if(!rsT){b.textContent='Touche encore pour confirmer';b.style.background='var(--ko)';b.style.color='#fff';rsT=setTimeout(()=>{rsT=null;b.textContent='Réinitialiser ma progression';b.style.background='transparent';b.style.color='var(--ko)'},4000);return}clearTimeout(rsT);b.disabled=true;b.textContent='Réinitialisation…';S=def();S.coinV=1;S.won=[];S.at=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(DB&&UID){try{await DB.doc('data/users/'+UID+'/state').set({json:JSON.stringify(S)})}catch(e){}try{await DB.doc('scores/'+UID).delete()}catch(e){}}location.reload()};
+
+// ---- accueil + quiz de placement ----
+function welcome(){openOv(`<div class="big" style="padding-top:30px"><div>${icon('dove',96)}</div><h1>Bienvenue sur Netoapp</h1><p style="font-size:17px">Parcours toute la Bible, épisode par épisode, et gagne des étoiles.</p></div>
+<div class="read"><label style="font-weight:800">Ton pseudo<input class="tx" id="wps" maxlength="20" placeholder="Ex. : Timothée"></label>
+<p style="margin:12px 0 0">Un petit quiz de 6 questions va te proposer un niveau.</p></div>
+<button class="btn" style="width:100%;margin-top:16px" id="wgo">Faire le quiz</button>`);
+ $('#wgo').onclick=()=>{S.pseudo=$('#wps').value.trim().slice(0,20);play({kind:'place',title:'Quiz de placement',qs:PLACE.map(([l,q])=>Q.find(x=>x.li===l&&x.qi===q)),opt:4,t:0,hint:0,m:0})}}
+
+// ---- quiz libres ----
+let qk='b';
+function groups(k){const ok=q=>lvOf(q)===QLV();if(k==='dc')return Object.keys(DT).map(t=>[t,DQ.filter(q=>q.dc===t&&ok(q)).length]).filter(x=>x[1]);const m=new Map();for(const q of Q.filter(ok)){const vs=k==='b'?[q.b]:q[k];for(const v of vs)m.set(v,(m.get(v)||0)+1)}let a=[...m];if(k!=='b')a.sort((x,y)=>y[1]-x[1]);if(k==='p')a=a.filter(x=>x[1]>=2);return a.filter(x=>x[1]>0)}
+function renderQuiz(){for(const b of document.querySelectorAll('#qseg button'))b.setAttribute('aria-pressed',b.dataset.k===qk);for(const b of document.querySelectorAll('#qlv button'))b.setAttribute('aria-pressed',+b.dataset.l===QLV());
+ $('#qlvh').textContent=QLV()?(qk==='dc'?'Les grands débats, les positions de chaque tradition et le vocabulaire technique.':'Des détails plus précis : noms, chiffres et passages moins connus.'):(qk==='dc'?'Les bases : les mots clés et les grandes idées.':'Les grands récits et les personnages principaux.');
+ $('#qchips').innerHTML=groups(qk).map(([v,n])=>`<button data-v="${esc(v)}">${esc(qk==='th'?TH[v]||v:qk==='dc'?DT[v]:v)} <small>${n}</small></button>`).join('')}
+$('#qlv').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.qlv=+b.dataset.l;save();renderQuiz()}});
+$('#lexB').onclick=showLex;$('#lexIco').innerHTML=icon('book',24);
+$('#qseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){qk=b.dataset.k;renderQuiz()}});
+$('#qchips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)startQuiz(qk,b.dataset.v)});
+function startQuiz(k,v){const ok=q=>lvOf(q)===QLV();let qs=k==='dc'?shuf(DQ.filter(q=>q.dc===v&&ok(q))).sort((a,b)=>a.d-b.d):shuf(Q.filter(q=>ok(q)&&(k==='b'?q.b===v:q[k].includes(v)))).slice(0,8);if(!qs.length)return toast('Pas encore de questions à ce niveau');play({kind:'quiz',filter:{k,v},title:(k==='th'?TH[v]||v:k==='dc'?'Doctrine · '+DT[v]:v)+(QLV()?' · Approfondi':''),qs,...DIFF[S.diff],t:0})}
+
+// ---- défi de la semaine ----
+function renderDefi(){if(S.ch.week!==WK)S.ch={week:WK,tries:0,best:0};
+ $('#chTheme').textContent=TH[WTH];
+ $('#chInfo').innerHTML=[`Encore ${daysLeft()} j`,DIFF[S.diff].lg,`${3-S.ch.tries}/3 essais`,`Record : ${S.ch.best}`].map(x=>`<span>${esc(x)}</span>`).join('');
+ $('#chGo').disabled=S.ch.tries>=3;$('#chGo').textContent=S.ch.tries>=3?'Reviens lundi pour un nouveau thème':'Relever le défi'}
+$('#chGo').onclick=()=>{if(S.ch.tries>=3)return;S.ch.tries++;save();const pool=shuf(Q.filter(q=>q.th.includes(WTH)));const rest=shuf(Q.filter(q=>!q.th.includes(WTH)));play({kind:'defi',title:TH[WTH],qs:[...pool,...rest].slice(0,10),opt:4,t:10,hint:0,m:1})};
+let lbk='lg',ROWS=[];
+$('#lbseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lbk=b.dataset.k;for(const x of document.querySelectorAll('#lbseg button'))x.setAttribute('aria-pressed',x===b);drawBoard()});
+async function submitScore(){if(!DB||!UID||!S.ch.best)return;try{await DB.doc('scores/'+UID).set({week:WK,score:S.ch.best,league:S.diff,pseudo:S.pseudo||'',av:S.av,fr:S.fr})}catch(e){}loadBoard()}
+async function loadBoard(){if(!DB){ROWS=S.ch.best?[{id:'me',score:S.ch.best,league:S.diff,pseudo:S.pseudo,av:S.av,fr:S.fr}]:[];return drawBoard()}
+ try{const sn=await DB.collection('scores').where('week','==',WK).get();ROWS=sn.docs.map(d=>({id:d.id,...d.data()}));
+  const ids=ROWS.filter(r=>!r.pseudo).map(r=>r.id);if(ids.length&&USER){const ps=await USER.profiles(ids);ROWS.forEach(r=>{if(!r.pseudo)r.pname=(ps[r.id]&&ps[r.id].name)||''})}}catch(e){}
+ drawBoard()}
+function drawBoard(){const me=UID||'me';let r=ROWS.filter(x=>lbk==='all'||(lbk==='lg'?x.league===S.diff:(S.friends.includes(x.id)||x.id===me)));r.sort((a,b)=>b.score-a.score);
+ $('#lbList').innerHTML=r.map((x,i)=>`<li class="${x.id===me?'me':''}"><span class="rk">${i+1}</span><div class="av ${esc(x.fr)}">${avHTML(x.av,x.fr)}</div><span class="nm">${esc(x.pseudo||x.pname||'Joueur')}${lbk==='all'?` <small style="color:var(--mut)">${esc((DIFF[x.league]||DIFF[0]).lg.replace('Ligue ',''))}</small>`:''}</span><span class="sc">${+x.score||0}</span>${x.id!==me&&UID?`<button class="fr" data-f="${esc(x.id)}" aria-pressed="${S.friends.includes(x.id)}" aria-label="Ajouter en ami">${icon(S.friends.includes(x.id)?'star':'starOff',24)}</button>`:''}</li>`).join('');
+ $('#lbNote').textContent=!DB?"Dans cette version, le classement garde tes propres scores sur cet appareil. Ta progression est enregistrée dans ce navigateur.":r.length?(lbk==='fr'?"Touche l'étoile d'un joueur pour l'ajouter à tes amis.":`Classement ${WK} · remise à zéro lundi.`):lbk==='fr'?"Ajoute des amis depuis « Ma ligue » ou « Tous » avec l'étoile.":'Personne n\'a encore joué cette semaine. À toi de lancer le classement !'}
+$('#lbList').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const id=b.dataset.f,i=S.friends.indexOf(id);i<0?S.friends.push(id):S.friends.splice(i,1);save();drawBoard()});
+
+// ---- profil ----
+function renderProfil(){$('#pseudo').value=S.pseudo;
+ $('#stats').innerHTML=[[S.pts,'pièces'],[S.stars.reduce((t,o)=>t+Object.values(o).reduce((a,b)=>a+b,0),0),'étoiles'],[S.ans?Math.round(S.ok/S.ans*100)+'%':'–','réussite']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('');
+ $('#lvl').innerHTML=DIFF.map((x,k)=>`<button data-d="${k}" class="${k===S.diff?'on':''}" ${k===3&&!S.expert?'disabled':''}>${x.n}<small>${k===3&&!S.expert?'Finis la carte en Difficile':x.d}</small></button>`).join('');
+ const it=(arr,key,sw)=>arr.map(a=>{const own=S.own.includes(a[0])||a[2]===0,on=S[key]===a[0];return `<button data-s="${a[0]}" data-k="${key}" data-p="${a[2]}" class="${on?'on':''}" aria-pressed="${on}">${sw(a)}<span>${esc(key==='av'?'':a[1])}</span><span class="pr">${on?'Équipé':own?'Choisir':icon('coin',15,'vertical-align:-3px')+' '+a[2]}</span></button>`}).join('');
+ $('#shA').innerHTML=it(AV,'av',a=>icon(a[1],44));
+ $('#shF').innerHTML=it(FR,'fr',a=>`<div class="av ${a[0]}" style="background:#fff">${avHTML(S.av,a[0])}</div>`);
+ $('#shB').innerHTML=it(BGS,'bg',a=>`<div class="sw" style="width:64px;height:64px;background:${a[3]} ${bgCss(a).replace(/"/g,'&quot;')} -10px -16px/160px 160px;box-shadow:inset 0 0 0 2px rgba(43,35,64,.12)"></div>`);
+ $('#shT').innerHTML=it(THM,'th',a=>`<div class="sw" style="background:linear-gradient(135deg,${a[3]} 60%,${a[5]} 60%)"></div>`)}
+$('#pseudo').addEventListener('change',e=>{S.pseudo=e.target.value.trim().slice(0,20);save();head();submitScore()});
+$('#lvl').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled)return;S.diff=+b.dataset.d;save();renderAll();toast('Niveau : '+DIFF[S.diff].n)});
+$('#v-profil').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const id=b.dataset.s,k=b.dataset.k,p=+b.dataset.p;
+ if(!S.own.includes(id)){if(S.pts<p)return toast(`Il te manque ${p-S.pts} pièce${p-S.pts>1?'s':''}`);S.pts-=p;S.own.push(id);toast('Débloqué !')}
+ S[k]=id;save();applyTheme();head();renderProfil();if(S.ch.best)submitScore()});
+
+// ---- boussole théologique ----
+const TR=[['Orthodoxe',"Liturgie, icônes et Pères de l'Église : la foi comme chemin de transformation vécu en Église."],['Catholique',"Écriture, Tradition et sacrements, dans la communion de l'Église autour de l'évêque de Rome."],['Anglicane',"Une voie médiane : liturgie ancienne, Écriture au centre, raison et tradition comme guides."],['Protestante historique',"Luthériens et réformés : la grâce seule, l'Écriture seule, une Parole prêchée et des sacrements reçus."],['Évangélique',"La Bible comme autorité, la conversion personnelle et l'annonce de l'Évangile."],['Pentecôtiste et charismatique',"L'action de l'Esprit aujourd'hui : louange vivante, dons spirituels, prière pour la guérison."]];
+const CQ=[["La Tradition de l'Église (conciles, Pères) fait autorité aux côtés de l'Écriture.",[2,2,1,-1,-2,-1]],
+["La Bible seule est l'autorité finale pour la foi.",[-2,-2,0,2,2,1]],
+["À la communion, le Christ est réellement présent dans le pain et le vin.",[2,2,1,1,-2,-1]],
+["Les dons de l'Esprit, comme le parler en langues ou la guérison, sont pour aujourd'hui.",[0,0,0,-1,0,2]],
+["Une liturgie ancienne, avec ses chants et ses icônes, m'aide à prier.",[2,1,2,1,-1,-2]],
+["Le baptême est pour ceux qui confessent eux-mêmes leur foi.",[-2,-2,-2,-2,2,2]],
+["L'évêque de Rome a un rôle unique pour l'unité de l'Église.",[-1,2,-1,-2,-2,-2]],
+["Demander la prière de Marie et des saints a du sens pour moi.",[2,2,0,-2,-2,-2]],
+["Un moment de conversion personnelle, où l'on choisit de suivre Jésus, est essentiel.",[-1,-1,0,0,2,2]],
+["On est sauvé par la grâce seule, reçue par la foi seule.",[-1,-1,1,2,2,1]]];
+const LK=['Pas du tout','Plutôt non','Neutre','Plutôt oui','Tout à fait'];
+let CA=[];
+function renderCompass(){const c=$('#cmpCard');
+ if(S.compass&&CA.length===0)return compassResult(S.compass);
+ if(CA.length<CQ.length){const i=CA.length;c.innerHTML=`<div class="dots">${CQ.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><div id="cmpQ">${esc(CQ[i][0])}</div>
+<div class="likert">${LK.map((l,k)=>`<button data-a="${k-2}"><i></i>${l}</button>`).join('')}</div>${i?`<button class="lnk" id="cBack" style="margin-top:8px">Question précédente</button>`:''}`;
+  if($('#cBack'))$('#cBack').onclick=()=>{CA.pop();renderCompass()};return}
+ const sc=TR.map((_,t)=>{let s=0,mx=0;CQ.forEach(([,w],i)=>{s+=CA[i]*w[t];mx+=2*Math.abs(w[t])});return Math.round(50+50*s/mx)});
+ S.compass=sc;S.cmpDone=true;save();head();CA=[];compassResult(sc)}
+$('#cmpCard').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;CA.push(+b.dataset.a);renderCompass()});
+function compassResult(sc){const c=$('#cmpCard');
+ let vx=0,vy=0;sc.forEach((p,i)=>{const a=(i*60-90)*Math.PI/180,w=Math.max(0,p-30)**3;vx+=Math.cos(a)*w;vy+=Math.sin(a)*w});const ang=Math.atan2(vy,vx)*180/Math.PI+90;
+ const lab=TR.map((t,i)=>{const a=(i*60-90)*Math.PI/180,x=160+Math.cos(a)*128,y=160+Math.sin(a)*128;const nm=t[0].replace(' et charismatique','').replace(' historique','');return `<circle cx="${160+Math.cos(a)*104}" cy="${160+Math.sin(a)*104}" r="${4+sc[i]/12}" fill="var(--ac)" opacity="${.35+sc[i]/160}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="800" fill="#2B2340">${esc(nm)}</text>`}).join('');
+ const rk=TR.map((t,i)=>({t,p:sc[i]})).sort((a,b)=>b.p-a.p);
+ c.innerHTML=`<svg id="rose" viewBox="0 0 320 320" role="img" aria-label="Boussole : ta sensibilité se rapproche de la tradition ${esc(rk[0].t[0])}">
+<circle cx="160" cy="160" r="150" fill="#F7EBD3"/><circle cx="160" cy="160" r="104" fill="none" stroke="#E6D5B5" stroke-width="2"/><circle cx="160" cy="160" r="60" fill="none" stroke="#E6D5B5" stroke-width="2" stroke-dasharray="4 6"/>
+${[0,60,120,180,240,300].map(a=>`<path d="M160 160 L${160+Math.cos((a-90)*Math.PI/180)*104} ${160+Math.sin((a-90)*Math.PI/180)*104}" stroke="#E6D5B5" stroke-width="2"/>`).join('')}${lab}
+<g id="needle"><path d="M160 74 L171 160 L160 170 L149 160Z" fill="var(--bg)"/><path d="M160 246 L171 160 L160 150 L149 160Z" fill="#D8C6A6"/><circle cx="160" cy="160" r="9" fill="var(--gold)" stroke="#fff" stroke-width="3"/></g></svg>
+<h2 style="font-size:24px;margin-top:6px">Proche de la tradition ${esc(rk[0].t[0].toLowerCase())}</h2>
+<div class="aff">${rk.map(x=>`<div><b>${esc(x.t[0])}</b> · ${x.p}%<div class="bar"><i style="width:${x.p}%"></i></div><p>${esc(x.t[1])}</p></div>`).join('')}</div>
+<p class="note">Chaque tradition est une manière de suivre le Christ. Ce résultat décrit ta sensibilité du moment, pas une étiquette ni un classement.</p>
+<button class="btn alt" style="width:100%;margin-top:12px" id="cRedo">Refaire la boussole</button>`;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{const n=$('#needle');if(n)n.style.transform=`rotate(${ang}deg)`}));
+ $('#cRedo').onclick=()=>{S.compass=null;CA=[];save();renderCompass()}}
+
+// ---- démarrage ----
+renderAll();
+if(!S.placed){if(S.intro)welcome();else playIntro(welcome)}
+
+(async()=>{try{if(!window.claude)return;const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);USER=user;if(!db||!user)return;DB=db;UID=await user.id();
+ const sn=await db.doc('data/users/'+UID+'/state').get();
+ if(sn.exists){let r={};try{r=JSON.parse(sn.data().json||'{}')}catch(e){}if((r.at||0)>(S.at||0)){S=Object.assign(def(),r);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}renderAll();if(S.placed&&!ov.classList.contains('hide')&&G&&G.kind==='place'){}if(S.placed&&!G){closeOv();if(!$('#intro').classList.contains('hide')){iDone=null;endIntro()}}}}
+ ready=!(sn.metadata&&sn.metadata.fromCache&&!sn.exists);if(ready&&S.at)push();
+ if(S.ch.week===WK&&S.ch.best)submitScore();else if(view==='defi')loadBoard()}catch(e){}})();
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
