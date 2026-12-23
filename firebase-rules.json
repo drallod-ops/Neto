@@ -1,0 +1,17 @@
+{
+  "rules": {
+    "votes": {
+      ".read": true,
+      "$q": {
+        "$p": {
+          ".write": "$q.matches(/^[qdc][0-9a-z]{1,8}$/) && $p.matches(/^[0-9a-z]{12}$/)",
+          ".validate": "newData.hasChildren(['v', 'n', 't'])",
+          "v": { ".validate": "newData.val() === 1 || newData.val() === -1" },
+          "n": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "t": { ".validate": "newData.isNumber()" },
+          "$autre": { ".validate": false }
+        }
+      }
+    }
+  }
+}

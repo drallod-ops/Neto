@@ -1,6 +1,6 @@
 // Netoapp : fonctionne hors ligne après la première visite.
 // Change VERSION à chaque mise en ligne pour forcer la mise à jour.
-const VERSION = 'netoapp-v2';
+const VERSION = 'netoapp-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -16,6 +16,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  // Les votes du tri passent toujours par le réseau, jamais par le cache.
+  if (/\.(firebasedatabase\.app|firebaseio\.com)$/.test(new URL(req.url).hostname)) return;
   // La page : réseau d'abord (pour avoir la dernière version), cache si hors ligne.
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(r => {

@@ -9,6 +9,7 @@ Un jeu pour parcourir toute la Bible, de la Création à l'Apocalypse, épisode 
 - **Boussole théologique** : dix affirmations pour voir de quelles traditions chrétiennes ta sensibilité se rapproche.
 
 Les citations bibliques viennent de la traduction Louis Segond 1910 (domaine public).
+- **Tri** : onglet visible avec le code de test, pour valider ou refuser chaque question. Les votes sont partagés quand `TRI_URL` est rempli dans `index.html` (base Firebase Realtime Database, règles dans `firebase-rules.json`).
 
 ## Mettre en ligne avec GitHub Pages
 
